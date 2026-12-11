@@ -8,6 +8,7 @@ namespace RevitMCPCommandSet.Services
     {
         // 执行结果
         public List<FamilyTypeInfo> ResultFamilyTypes { get; private set; }
+        public string LastError { get; private set; }
 
         // 状态同步对象
         public bool TaskCompleted { get; private set; }
@@ -124,7 +125,7 @@ namespace RevitMCPCommandSet.Services
             }
             catch (Exception ex)
             {
-                TaskDialog.Show("Error", "获取族类型失败: " + ex.Message);
+                LastError = ex.Message;
             }
             finally
             {

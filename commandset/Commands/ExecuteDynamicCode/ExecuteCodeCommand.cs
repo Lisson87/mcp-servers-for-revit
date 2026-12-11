@@ -37,15 +37,16 @@ namespace RevitMCPCommandSet.Commands.ExecuteDynamicCode
                 // 设置执行参数
                 _handler.SetExecutionParameters(code, executionParameters, transactionMode);
 
-                // 触发外部事件并等待完成
-                if (RaiseAndWaitForCompletion(60000)) // 1分钟超时
+                // MCP improvement: first wait 60s via base; if not done, keep waiting up to 240s more
+                // (large batch operations used to time out after exactly 1 minute).
+                if (!RaiseAndWaitForCompletion(60000))
                 {
-                    return _handler.ResultInfo;
+                    if (!_handler.WaitForCompletion(240000))
+                    {
+                        throw new TimeoutException("代码执行超时");
+                    }
                 }
-                else
-                {
-                    throw new TimeoutException("代码执行超时");
-                }
+                return _handler.ResultInfo;
             }
             catch (Exception ex)
             {

@@ -1,4 +1,6 @@
 import Database from 'better-sqlite3';
+import * as fs from 'fs';
+import * as os from 'os';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
@@ -6,8 +8,21 @@ import { dirname } from 'path';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-// Database path (stored in project root)
-const DB_PATH = join(__dirname, '..', '..', 'revit-data.db');
+// Database lives in the per-user application data directory. The package
+// directory may be read-only when the server is installed through npx/npm.
+const DATA_DIR = join(process.env.APPDATA || join(os.homedir(), '.config'), 'revit_mcp_plugin');
+fs.mkdirSync(DATA_DIR, { recursive: true });
+
+const DB_PATH = join(DATA_DIR, 'revit-data.db');
+const LEGACY_DB_PATH = join(__dirname, '..', '..', 'revit-data.db');
+
+if (!fs.existsSync(DB_PATH) && fs.existsSync(LEGACY_DB_PATH)) {
+  try {
+    fs.copyFileSync(LEGACY_DB_PATH, DB_PATH);
+  } catch {
+    // ignore migration errors; a new database will be created
+  }
+}
 
 // Initialize database connection
 export const db = new Database(DB_PATH);

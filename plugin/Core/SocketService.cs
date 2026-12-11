@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
@@ -21,10 +22,15 @@ namespace revit_mcp_plugin.Core
         private Thread _listenerThread;
         private bool _isRunning;
         private int _port = 8080;
+        private string _token = string.Empty;
         private UIApplication _uiApp;
         private ICommandRegistry _commandRegistry;
         private ILogger _logger;
         private CommandExecutor _commandExecutor;
+        private readonly ConcurrentDictionary<TcpClient, byte> _clients = new ConcurrentDictionary<TcpClient, byte>();
+
+        private const int MaxMessageBytes = 8 * 1024 * 1024;
+        private const string AuthMethod = "__auth";
 
         public static SocketService Instance
         {
@@ -79,12 +85,10 @@ namespace revit_mcp_plugin.Core
             
 
             //// 从配置中读取服务端口
-            //// Read the service port from the configuration.
-            //if (configManager.Config.Settings.Port > 0)
-            //{
-            //    _port = configManager.Config.Settings.Port;
-            //}
-            _port = 8080; // 固定端口号 - Hard-wired port number.
+            //// Read the service port and token from the shared user config.
+            ServerConfig serverConfig = ServerConfig.LoadOrCreate(_logger);
+            _port = serverConfig.Port;
+            _token = serverConfig.Token;
 
             // 加载命令
             // Load command.
@@ -101,19 +105,25 @@ namespace revit_mcp_plugin.Core
 
             try
             {
-                _isRunning = true;
-                _listener = new TcpListener(IPAddress.Any, _port);
+                // Loopback only: never expose the Revit API to the local network.
+                _listener = new TcpListener(IPAddress.Loopback, _port);
                 _listener.Start();
 
+                _isRunning = true;
                 _listenerThread = new Thread(ListenForClients)
                 {
                     IsBackground = true
                 };
-                _listenerThread.Start();              
+                _listenerThread.Start();
+
+                _logger.Info($"Socket service started on 127.0.0.1:{_port}");
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 _isRunning = false;
+                _listener = null;
+                _logger.Error($"Failed to start socket service on port {_port}: {ex.Message}");
+                throw;
             }
         }
 
@@ -128,14 +138,20 @@ namespace revit_mcp_plugin.Core
                 _listener?.Stop();
                 _listener = null;
 
+                foreach (TcpClient client in _clients.Keys)
+                {
+                    try { client.Close(); } catch { }
+                }
+                _clients.Clear();
+
                 if(_listenerThread!=null && _listenerThread.IsAlive)
                 {
                     _listenerThread.Join(1000);
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // log error
+                _logger.Warning("Failed to stop socket service: {0}", ex.Message);
             }
         }
 
@@ -154,68 +170,166 @@ namespace revit_mcp_plugin.Core
                     clientThread.Start(client);
                 }
             }
-            catch (SocketException)
+            catch (SocketException ex)
             {
-                
+                if (_isRunning)
+                {
+                    _logger.Warning("Socket listener stopped: {0}", ex.Message);
+                }
             }
-            catch(Exception)
+            catch(Exception ex)
             {
-                // log
+                if (_isRunning)
+                {
+                    _logger.Error("Socket listener failed: {0}", ex.Message);
+                }
             }
         }
 
         private void HandleClientCommunication(object clientObj)
         {
             TcpClient tcpClient = (TcpClient)clientObj;
-            NetworkStream stream = tcpClient.GetStream();
+            _clients.TryAdd(tcpClient, 0);
 
             try
             {
-                byte[] buffer = new byte[8192];
-
-                while (_isRunning && tcpClient.Connected)
+                using (NetworkStream stream = tcpClient.GetStream())
                 {
-                    // 读取客户端消息
-                    // Read client messages.
-                    int bytesRead = 0;
+                    byte[] buffer = new byte[8192];
+                    MemoryStream pending = new MemoryStream();
+                    bool authenticated = false;
 
-                    try
+                    while (_isRunning && tcpClient.Connected)
                     {
-                        bytesRead = stream.Read(buffer, 0, buffer.Length);
+                        int bytesRead;
+
+                        try
+                        {
+                            bytesRead = stream.Read(buffer, 0, buffer.Length);
+                        }
+                        catch (IOException)
+                        {
+                            break;
+                        }
+                        catch (ObjectDisposedException)
+                        {
+                            break;
+                        }
+
+                        if (bytesRead <= 0)
+                        {
+                            break;
+                        }
+
+                        for (int i = 0; i < bytesRead; i++)
+                        {
+                            byte current = buffer[i];
+
+                            if (current == (byte)'\n')
+                            {
+                                string message = Encoding.UTF8.GetString(pending.ToArray()).TrimEnd('\r');
+                                pending.SetLength(0);
+
+                                if (message.Length == 0)
+                                {
+                                    continue;
+                                }
+
+                                if (!authenticated)
+                                {
+                                    string authResponse;
+                                    authenticated = TryAuthenticate(message, out authResponse);
+                                    WriteResponse(stream, authResponse);
+
+                                    if (!authenticated)
+                                    {
+                                        return;
+                                    }
+
+                                    continue;
+                                }
+
+                                string response = ProcessJsonRPCRequest(message);
+                                WriteResponse(stream, response);
+                            }
+                            else
+                            {
+                                pending.WriteByte(current);
+
+                                if (pending.Length > MaxMessageBytes)
+                                {
+                                    _logger.Warning("Closing client: request exceeds {0} bytes", MaxMessageBytes);
+                                    WriteResponse(stream, CreateErrorResponse(null, JsonRPCErrorCodes.InvalidRequest, "Request too large"));
+                                    return;
+                                }
+                            }
+                        }
                     }
-                    catch (IOException)
-                    {
-                        // 客户端断开连接
-                        // Client disconnected.
-                        break;
-                    }
-
-                    if (bytesRead == 0)
-                    {
-                        // 客户端断开连接
-                        // Client disconnected.
-                        break;
-                    }
-
-                    string message = Encoding.UTF8.GetString(buffer, 0, bytesRead);
-                    System.Diagnostics.Trace.WriteLine($"收到消息: {message}\nReceived message: {message}");
-
-                    string response = ProcessJsonRPCRequest(message);
-
-                    // 发送响应
-                    // Send response.
-                    byte[] responseData = Encoding.UTF8.GetBytes(response);
-                    stream.Write(responseData, 0, responseData.Length);
                 }
             }
-            catch(Exception)
+            catch (Exception ex)
             {
-                // log
+                _logger.Warning("Client connection failed: {0}", ex.Message);
             }
             finally
             {
-                tcpClient.Close();
+                byte removed;
+                _clients.TryRemove(tcpClient, out removed);
+                try { tcpClient.Close(); } catch { }
             }
+        }
+
+        private static void WriteResponse(NetworkStream stream, string response)
+        {
+            byte[] responseData = Encoding.UTF8.GetBytes(response + "\n");
+            stream.Write(responseData, 0, responseData.Length);
+        }
+
+        private bool TryAuthenticate(string message, out string response)
+        {
+            try
+            {
+                JObject request = JObject.Parse(message);
+                string method = (string)request["method"];
+                string token = (string)request["params"]?["token"];
+                string id = (string)request["id"];
+
+                if (!string.Equals(method, AuthMethod, StringComparison.Ordinal) ||
+                    !FixedTimeEquals(token, _token))
+                {
+                    response = CreateErrorResponse(id, JsonRPCErrorCodes.InvalidRequest, "Authentication failed");
+                    return false;
+                }
+
+                response = CreateSuccessResponse(id, new JObject { ["ok"] = true });
+                return true;
+            }
+            catch (Exception)
+            {
+                response = CreateErrorResponse(null, JsonRPCErrorCodes.ParseError, "Invalid authentication request");
+                return false;
+            }
+        }
+
+        private static bool FixedTimeEquals(string left, string right)
+        {
+            if (left == null || right == null)
+            {
+                return false;
+            }
+
+            byte[] a = Encoding.UTF8.GetBytes(left);
+            byte[] b = Encoding.UTF8.GetBytes(right);
+
+            int diff = a.Length ^ b.Length;
+            int length = Math.Min(a.Length, b.Length);
+
+            for (int i = 0; i < length; i++)
+            {
+                diff |= a[i] ^ b[i];
+            }
+
+            return diff == 0;
         }
 
         private string ProcessJsonRPCRequest(string requestJson)

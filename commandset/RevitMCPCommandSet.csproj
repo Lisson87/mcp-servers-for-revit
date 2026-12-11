@@ -42,6 +42,14 @@
         <RevitVersion>2026</RevitVersion>
         <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
         <DefineConstants>$(DefineConstants);REVIT2022_OR_GREATER;REVIT2023_OR_GREATER;REVIT2024_OR_GREATER</DefineConstants>
+        <RevitApiPackageVersion>2026.4.0</RevitApiPackageVersion>
+        <RevitToolkitPackageVersion>2026.1.5</RevitToolkitPackageVersion>
+        <RevitExtensionsPackageVersion>2026.1.6</RevitExtensionsPackageVersion>
+    </PropertyGroup>
+    <PropertyGroup>
+        <RevitApiPackageVersion Condition="'$(RevitApiPackageVersion)' == ''">$(RevitVersion).*</RevitApiPackageVersion>
+        <RevitToolkitPackageVersion Condition="'$(RevitToolkitPackageVersion)' == ''">$(RevitVersion).*</RevitToolkitPackageVersion>
+        <RevitExtensionsPackageVersion Condition="'$(RevitExtensionsPackageVersion)' == ''">$(RevitVersion).*</RevitExtensionsPackageVersion>
     </PropertyGroup>
 
     <PropertyGroup>
@@ -54,10 +62,10 @@
         <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" />
         <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
         <PackageReference Include="Nice3point.Revit.Build.Tasks" Version="2.*" />
-        <PackageReference Include="Nice3point.Revit.Toolkit" Version="$(RevitVersion).*" />
-        <PackageReference Include="Nice3point.Revit.Extensions" Version="$(RevitVersion).*" />
-        <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="$(RevitVersion).*" />
-		<PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="$(RevitVersion).*" />
+        <PackageReference Include="Nice3point.Revit.Toolkit" Version="$(RevitToolkitPackageVersion)" />
+        <PackageReference Include="Nice3point.Revit.Extensions" Version="$(RevitExtensionsPackageVersion)" />
+        <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="$(RevitApiPackageVersion)" />
+		<PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="$(RevitApiPackageVersion)" />
 		<PackageReference Include="RevitMCPSDK" Version="$(RevitVersion).*" />
     </ItemGroup>
 

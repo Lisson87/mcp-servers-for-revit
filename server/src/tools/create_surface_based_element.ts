@@ -5,7 +5,7 @@ import { withRevitConnection } from "../utils/ConnectionManager.js";
 export function registerCreateSurfaceBasedElementTool(server: McpServer) {
   server.tool(
     "create_surface_based_element",
-    "Create one or more surface-based elements in Revit such as floors, ceilings, or roofs. Supports batch creation with detailed parameters including family type ID, boundary lines, thickness, and level information. All units are in millimeters (mm).",
+    "Create one or more surface-based elements in Revit such as floors, ceilings, or roofs. IMPORTANT: always pass BOTH category and a valid typeId (get ids from model_survey); if typeId is omitted or invalid the plugin silently falls back to the first type of the category, producing wrong-type elements. All units are in millimeters (mm).",
     {
       data: z
         .array(

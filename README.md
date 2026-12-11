@@ -29,7 +29,7 @@ The **MCP Server** (TypeScript) translates tool calls from AI clients into WebSo
 
 ## Requirements
 
-- **Node.js 18+** (for the MCP server)
+- **Node.js 20+** (for the MCP server)
 - **Autodesk Revit 2020 - 2026** (any supported version)
 
 ## Quick Start (Using a Release)
@@ -89,6 +89,25 @@ Claude Desktop → Settings → Developer → Edit Config → `claude_desktop_co
 ```
 
 Restart Claude Desktop. When you see the hammer icon, the MCP server is connected.
+
+### Security and configuration
+
+The plugin listens on `127.0.0.1` only and requires an access token. Both the plugin and the MCP server read the same per-user file:
+
+```
+%APPDATA%\revit_mcp_plugin\config.json
+```
+
+```json
+{
+  "port": 8080,
+  "token": "<generated automatically on first start>"
+}
+```
+
+The token is created when the plugin initializes. Delete the file to rotate the token; the server re-reads it on every connection. If port 8080 is already in use, change `port` in this file and restart both Revit and the MCP client.
+
+`send_code_to_revit` compiles and executes arbitrary C# inside the Revit process. Keep it disabled unless the connected client is trusted.
 
 ![Claude Desktop connection](./assets/claude.png)
 

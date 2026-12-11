@@ -48,6 +48,10 @@
         <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
         <OutputPath>bin\$(Configuration.Split(' ')[0])\$(RevitVersion)\</OutputPath>
         <EnableDynamicLoading>true</EnableDynamicLoading>
+        <RevitApiPackageVersion>2026.4.0</RevitApiPackageVersion>
+    </PropertyGroup>
+    <PropertyGroup>
+        <RevitApiPackageVersion Condition="'$(RevitApiPackageVersion)' == ''">$(RevitVersion).*</RevitApiPackageVersion>
     </PropertyGroup>
     <PropertyGroup>
         <StartAction>Program</StartAction>
@@ -56,8 +60,8 @@
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="Microsoft.CSharp" Version="4.7.0"/>
-        <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="$(RevitVersion).*"/>
-        <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="$(RevitVersion).*"/>
+        <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="$(RevitApiPackageVersion)"/>
+        <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="$(RevitApiPackageVersion)"/>
         <PackageReference Include="RevitMCPSDK" Version="$(RevitVersion).*"/>
         <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0"/>
     </ItemGroup>
@@ -79,7 +83,7 @@
     </ItemGroup>
     <Target Name="CopyFiles" AfterTargets="CoreBuild">
         <ItemGroup>
-            <RootItem Include="$(ProjectDir)*.addin"/>
+            <RootItem Include="$(ProjectDir)mcp-servers-for-revit.addin"/>
             <AddinItem Include="$(TargetDir)*.dll"/>
             <AddinItem Include="$(TargetDir)*.pdb"/>
         </ItemGroup>

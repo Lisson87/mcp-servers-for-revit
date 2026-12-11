@@ -11,6 +11,8 @@ namespace RevitMCPCommandSet.Services
 
         // 成功删除的元素数量
         public int DeletedCount { get; private set; }
+        // Last error message (no modal dialogs)
+        public string LastError { get; private set; } = string.Empty;
         // 状态同步对象
         public bool TaskCompleted { get; private set; }
         private readonly ManualResetEvent _resetEvent = new ManualResetEvent(false);
@@ -54,7 +56,7 @@ namespace RevitMCPCommandSet.Services
                 }
                 if (invalidIds.Count > 0)
                 {
-                    TaskDialog.Show("警告", $"以下ID无效或元素不存在：{string.Join(", ", invalidIds)}");
+                    // MCP improvement: invalid ids are reported in the result, no modal dialog
                 }
                 // 如果有可删除的元素，则执行删除
                 if (elementIdsToDelete.Count > 0)
@@ -73,13 +75,13 @@ namespace RevitMCPCommandSet.Services
                 }
                 else
                 {
-                    TaskDialog.Show("错误", "没有有效的元素可以删除");
+                    LastError = "No valid elements to delete";
                     IsSuccess = false;
                 }
             }
             catch (Exception ex)
             {
-                TaskDialog.Show("错误", "删除元素失败: " + ex.Message);
+                LastError = ex.Message;
                 IsSuccess = false;
             }
             finally

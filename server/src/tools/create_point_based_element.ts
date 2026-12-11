@@ -40,7 +40,7 @@ export function registerCreatePointBasedElementTool(server: McpServer) {
               .optional()
               .describe(
                 "The ElementId of a specific wall to use as host for doors/windows. " +
-                "If not provided, the nearest wall will be auto-detected."
+                "If not provided, the nearest wall will be auto-detected, which is unreliable and can time out. ALWAYS provide hostWallId for doors and windows; prefer the place_openings tool for batch door/window placement."
               ),
             facingFlipped: z
               .boolean()

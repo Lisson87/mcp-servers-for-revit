@@ -36,6 +36,11 @@ namespace RevitMCPCommandSet.Commands.Access
                     // 触发外部事件并等待完成，最多等待15秒
                     if (RaiseAndWaitForCompletion(15000))
                     {
+                        if (!string.IsNullOrEmpty(_handler.LastError))
+                        {
+                            throw new Exception(_handler.LastError);
+                        }
+
                         return _handler.ResultFamilyTypes;
                     }
                     else

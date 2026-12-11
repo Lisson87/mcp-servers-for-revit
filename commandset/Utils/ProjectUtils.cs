@@ -422,8 +422,7 @@ namespace RevitMCPCommandSet.Utils
 
                 if (view3D == null)
                 {
-                    TaskDialog.Show("错误", "无法创建或获取3D视图");
-                    return null;
+                    throw new InvalidOperationException("Unable to create or get a 3D view.");
                 }
 
                 // 设置6个方向的射线
@@ -481,8 +480,7 @@ namespace RevitMCPCommandSet.Utils
             }
             catch (Exception ex)
             {
-                TaskDialog.Show("错误", $"获取最近面时发生错误：{ex.Message}");
-                return null;
+                throw new InvalidOperationException($"Failed to find the nearest face: {ex.Message}", ex);
             }
         }
 
@@ -539,8 +537,7 @@ namespace RevitMCPCommandSet.Utils
 
                 if (view3D == null)
                 {
-                    TaskDialog.Show("错误", "无法创建或获取3D视图");
-                    return null;
+                    throw new InvalidOperationException("Unable to create or get a 3D view.");
                 }
 
                 // 根据宿主行为创建类型过滤器
@@ -604,8 +601,7 @@ namespace RevitMCPCommandSet.Utils
             }
             catch (Exception ex)
             {
-                TaskDialog.Show("错误", $"获取最近宿主元素时发生错误：{ex.Message}");
-                return null;
+                throw new InvalidOperationException($"Failed to find the nearest host element: {ex.Message}", ex);
             }
         }
 
@@ -698,7 +694,7 @@ namespace RevitMCPCommandSet.Utils
 
             if (solidFill == null)
             {
-                TaskDialog.Show("错误", "未找到实心填充图案");
+                System.Diagnostics.Trace.TraceError("Solid fill pattern not found");
                 return;
             }
 

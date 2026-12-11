@@ -13,6 +13,7 @@ namespace RevitMCPCommandSet.Services
     {
         // 执行结果
         public List<Models.Common.ElementInfo> ResultElements { get; private set; }
+        public string LastError { get; private set; }
 
         // 状态同步对象
         public bool TaskCompleted { get; private set; }
@@ -60,7 +61,7 @@ namespace RevitMCPCommandSet.Services
             }
             catch (Exception ex)
             {
-                TaskDialog.Show("Error", "获取选中元素失败: " + ex.Message);
+                LastError = ex.Message;
                 ResultElements = new List<Models.Common.ElementInfo>();
             }
             finally

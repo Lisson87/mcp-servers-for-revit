@@ -253,7 +253,7 @@ namespace RevitMCPCommandSet.Services
                     Success = false,
                     Message = $"创建线状构件时出错: {ex.Message}",
                 };
-                TaskDialog.Show("错误", $"创建线状构件时出错: {ex.Message}");
+
             }
             finally
             {

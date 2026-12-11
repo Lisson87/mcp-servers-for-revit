@@ -12,13 +12,17 @@ export async function registerTools(server: McpServer) {
   const files = fs.readdirSync(__dirname);
 
   // 过滤出.ts或.js文件，但排除index文件和register文件
+  // Files that live in the tools directory but are not MCP tools.
+  const nonToolFiles = new Set(["modify_element", "search_modules", "use_module"]);
+
   const toolFiles = files.filter(
     (file) =>
       (file.endsWith(".ts") || file.endsWith(".js")) &&
       file !== "index.ts" &&
       file !== "index.js" &&
       file !== "register.ts" &&
-      file !== "register.js"
+      file !== "register.js" &&
+      !nonToolFiles.has(file.replace(/\.(ts|js)$/, ""))
   );
 
   // 动态导入并注册每个工具

@@ -334,7 +334,7 @@ namespace RevitMCPCommandSet.Services
             }
             catch (Exception ex)
             {
-                TaskDialog.Show("Error", $"Error tagging rooms: {ex.Message}");
+
                 TaggingResults = new
                 {
                     success = false,
