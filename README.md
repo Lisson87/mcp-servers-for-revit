@@ -1,46 +1,48 @@
-[![Cover Image](./assets/cover.png?v=2)](https://github.com/mcp-servers-for-revit/mcp-servers-for-revit)
+[![Обложка](./assets/cover.png?v=2)](https://github.com/mcp-servers-for-revit/mcp-servers-for-revit)
+
+[English](README_en.md) | **Русский**
 
 # mcp-servers-for-revit
 
-**Connect AI assistants to Autodesk Revit via the Model Context Protocol.**
+**Подключение ИИ-ассистентов к Autodesk Revit через Model Context Protocol.**
 
-mcp-servers-for-revit enables AI clients like Claude, Cline, and other MCP-compatible tools to read, create, modify, and delete elements in Revit projects. It consists of three components: a TypeScript MCP server that exposes tools to AI, a C# Revit add-in that bridges commands into Revit, and a command set that implements the actual Revit API operations.
+mcp-servers-for-revit позволяет ИИ-клиентам — Claude, Cline и другим MCP-совместимым инструментам — читать, создавать, изменять и удалять элементы в проектах Revit. Проект состоит из трёх компонентов: MCP-сервера на TypeScript, который предоставляет инструменты ИИ; надстройки Revit на C#, которая передаёт команды в Revit; и набора команд, реализующего сами операции через Revit API.
 
 > [!NOTE]
-> This is a fork of the original [revit-mcp](https://github.com/mcp-servers-for-revit/revit-mcp) project with additional tools and functionality improvements.
+> Это форк оригинального проекта [revit-mcp](https://github.com/mcp-servers-for-revit/revit-mcp) с дополнительными инструментами и улучшениями.
 
-## Architecture
+## Архитектура
 
 ```mermaid
 flowchart LR
-    Client["MCP Client<br/>(Claude, Cline, etc.)"]
-    Server["MCP Server<br/><code>server/</code>"]
-    Plugin["Revit Plugin<br/><code>plugin/</code>"]
-    CommandSet["Command Set<br/><code>commandset/</code>"]
+    Client["MCP-клиент<br/>(Claude, Cline и др.)"]
+    Server["MCP-сервер<br/><code>server/</code>"]
+    Plugin["Плагин Revit<br/><code>plugin/</code>"]
+    CommandSet["Набор команд<br/><code>commandset/</code>"]
     Revit["Revit API"]
 
     Client <-->|stdio| Server
     Server <-->|WebSocket| Plugin
-    Plugin -->|loads| CommandSet
-    CommandSet -->|executes| Revit
+    Plugin -->|загружает| CommandSet
+    CommandSet -->|выполняет| Revit
 ```
 
-The **MCP Server** (TypeScript) translates tool calls from AI clients into WebSocket messages. The **Revit Plugin** (C#) runs inside Revit, listens for those messages, and dispatches them to the **Command Set** (C#), which executes the actual Revit API operations and returns results back up the chain.
+**MCP-сервер** (TypeScript) преобразует вызовы инструментов от ИИ-клиентов в сообщения WebSocket. **Плагин Revit** (C#) работает внутри Revit, принимает эти сообщения и передаёт их **набору команд** (C#), который выполняет операции через Revit API и возвращает результат обратно по цепочке.
 
-## Requirements
+## Требования
 
-- **Node.js 20+** (for the MCP server)
-- **Autodesk Revit 2020 - 2026** (any supported version)
+- **Node.js 20+** (для MCP-сервера)
+- **Autodesk Revit 2020–2026** (любая поддерживаемая версия)
 
-## Quick Start (Using a Release)
+## Быстрый старт (готовый релиз)
 
-1. Download the ZIP for your Revit version from the [Releases](https://github.com/mcp-servers-for-revit/mcp-servers-for-revit/releases) page (e.g., `mcp-servers-for-revit-v1.0.0-Revit2025.zip`)
+1. Скачайте ZIP для вашей версии Revit со страницы [Releases](https://github.com/mcp-servers-for-revit/mcp-servers-for-revit/releases) (например, `mcp-servers-for-revit-v1.0.0-Revit2025.zip`).
 
-2. Extract the ZIP and copy the contents to your Revit addins folder:
+2. Распакуйте архив и скопируйте содержимое в папку надстроек Revit:
    ```
-   %AppData%\Autodesk\Revit\Addins\<your Revit version>\
+   %AppData%\Autodesk\Revit\Addins\<версия Revit>\
    ```
-   After copying you should have:
+   После копирования должно получиться:
    ```
    Addins/2025/
    ├── mcp-servers-for-revit.addin
@@ -55,19 +57,19 @@ The **MCP Server** (TypeScript) translates tool calls from AI clients into WebSo
                    └── ...
    ```
 
-3. Configure the MCP server in your AI client (see [MCP Server Setup](#mcp-server-setup))
+3. Настройте MCP-сервер в вашем ИИ-клиенте (см. раздел [Настройка MCP-сервера](#настройка-mcp-сервера)).
 
-4. Start Revit — if prompted about an unknown add-in, click **Always Load**
+4. Запустите Revit. Если появится предупреждение о неизвестной надстройке, нажмите **«Всегда загружать»** (Always Load).
 
-5. In Revit, click the **Settings** button on the mcp-servers-for-revit ribbon tab, enable the commands you want to use, and click **Save**
+5. В Revit нажмите кнопку **Settings** на вкладке mcp-servers-for-revit, включите нужные команды и нажмите **Save**.
 
-## MCP Server Setup
+## Настройка MCP-сервера
 
-The MCP server is published as an npm package and can be run directly with `npx`.
+MCP-сервер опубликован как npm-пакет и может запускаться напрямую через `npx`.
 
 **Claude Code**
 
-Run this in a **terminal** (not inside Claude Code):
+Выполните команду в **терминале** (не внутри Claude Code):
 
 ```bash
 claude mcp add mcp-server-for-revit -- cmd /c npx -y mcp-server-for-revit
@@ -88,11 +90,11 @@ Claude Desktop → Settings → Developer → Edit Config → `claude_desktop_co
 }
 ```
 
-Restart Claude Desktop. When you see the hammer icon, the MCP server is connected.
+Перезапустите Claude Desktop. Если появился значок молотка, MCP-сервер подключён.
 
-### Security and configuration
+### Безопасность и конфигурация
 
-The plugin listens on `127.0.0.1` only and requires an access token. Both the plugin and the MCP server read the same per-user file:
+Плагин слушает только `127.0.0.1` и требует токен доступа. Плагин и MCP-сервер читают один и тот же пользовательский файл:
 
 ```
 %APPDATA%\revit_mcp_plugin\config.json
@@ -101,113 +103,113 @@ The plugin listens on `127.0.0.1` only and requires an access token. Both the pl
 ```json
 {
   "port": 8080,
-  "token": "<generated automatically on first start>"
+  "token": "<генерируется автоматически при первом запуске>"
 }
 ```
 
-The token is created when the plugin initializes. Delete the file to rotate the token; the server re-reads it on every connection. If port 8080 is already in use, change `port` in this file and restart both Revit and the MCP client.
+Токен создаётся при инициализации плагина. Чтобы сменить токен, удалите файл — сервер перечитывает его при каждом подключении. Если порт 8080 уже занят, измените `port` в этом файле и перезапустите Revit и MCP-клиент.
 
-`send_code_to_revit` compiles and executes arbitrary C# inside the Revit process. Keep it disabled unless the connected client is trusted.
+`send_code_to_revit` компилирует и выполняет произвольный C#-код внутри процесса Revit. Не включайте его, если подключённому клиенту нет полного доверия.
 
-![Claude Desktop connection](./assets/claude.png)
+![Подключение Claude Desktop](./assets/claude.png)
 
-## Revit Plugin Setup
+## Установка плагина Revit вручную
 
-If using a release ZIP, the plugin is already included. For manual installation:
+В релизном ZIP плагин уже включён. Для ручной установки:
 
-1. Build the plugin from `plugin/` (see [Development](#development))
-2. Copy `mcp-servers-for-revit.addin` to `%AppData%\Autodesk\Revit\Addins\<version>\`
-3. Copy the `revit_mcp_plugin/` folder to the same addins directory
+1. Соберите плагин из `plugin/` (см. раздел [Разработка](#разработка)).
+2. Скопируйте `mcp-servers-for-revit.addin` в `%AppData%\Autodesk\Revit\Addins\<версия>\`.
+3. Скопируйте папку `revit_mcp_plugin/` в ту же папку надстроек.
 
-## Command Set Setup
+## Установка набора команд вручную
 
-If using a release ZIP, the command set is pre-installed inside the plugin. For manual installation:
+В релизном ZIP набор команд уже установлен внутри плагина. Для ручной установки:
 
-1. Build the command set from `commandset/` (see [Development](#development))
-2. Inside the plugin's installation directory, create `Commands/RevitMCPCommandSet/<year>/`
-3. Copy the built DLLs into that folder
-4. Copy `command.json` (from repo root) into `Commands/RevitMCPCommandSet/`
+1. Соберите набор команд из `commandset/` (см. раздел [Разработка](#разработка)).
+2. В папке установки плагина создайте `Commands/RevitMCPCommandSet/<год>/`.
+3. Скопируйте собранные DLL в эту папку.
+4. Скопируйте `command.json` (из корня репозитория) в `Commands/RevitMCPCommandSet/`.
 
-## Supported Tools
+## Поддерживаемые инструменты
 
-| Tool | Description |
-| ---- | ----------- |
-| `get_current_view_info` | Get current active view info |
-| `get_current_view_elements` | Get elements from the current active view |
-| `get_available_family_types` | Get available family types in current project |
-| `get_selected_elements` | Get currently selected elements |
-| `get_material_quantities` | Calculate material quantities and takeoffs |
-| `ai_element_filter` | Intelligent element querying tool for AI assistants |
-| `analyze_model_statistics` | Analyze model complexity with element counts |
-| `create_point_based_element` | Create point-based elements (door, window, furniture) |
-| `create_line_based_element` | Create line-based elements (wall, beam, pipe) |
-| `create_surface_based_element` | Create surface-based elements (floor, ceiling, roof) |
-| `create_grid` | Create a grid system with smart spacing generation |
-| `create_level` | Create levels at specified elevations |
-| `create_room` | Create and place rooms at specified locations |
-| `create_dimensions` | Create dimension annotations in the current view |
-| `create_structural_framing_system` | Create a structural beam framing system |
-| `delete_element` | Delete elements by ID |
-| `operate_element` | Operate on elements (select, setColor, hide, etc.) |
-| `color_elements` | Color elements based on a parameter value |
-| `tag_all_walls` | Tag all walls in the current view |
-| `tag_all_rooms` | Tag all rooms in the current view |
-| `export_room_data` | Export all room data from the project |
-| `store_project_data` | Store project metadata in local database |
-| `store_room_data` | Store room metadata in local database |
-| `query_stored_data` | Query stored project and room data |
-| `send_code_to_revit` | Send C# code to Revit to execute |
-| `say_hello` | Display a greeting dialog in Revit (connection test) |
+| Инструмент | Описание |
+| ---------- | -------- |
+| `get_current_view_info` | Информация о текущем активном виде |
+| `get_current_view_elements` | Элементы текущего активного вида |
+| `get_available_family_types` | Доступные типы семейств в текущем проекте |
+| `get_selected_elements` | Текущий выбранный элемент |
+| `get_material_quantities` | Расчёт объёмов и спецификаций материалов |
+| `ai_element_filter` | Интеллектуальный поиск элементов для ИИ-ассистентов |
+| `analyze_model_statistics` | Анализ сложности модели с подсчётом элементов |
+| `create_point_based_element` | Создание точечных элементов (двери, окна, мебель) |
+| `create_line_based_element` | Создание линейных элементов (стены, балки, трубы) |
+| `create_surface_based_element` | Создание поверхностных элементов (перекрытия, потолки, крыши) |
+| `create_grid` | Создание сетки с автоматическим шагом |
+| `create_level` | Создание уровней на заданных отметках |
+| `create_room` | Создание и размещение помещений |
+| `create_dimensions` | Создание размеров на текущем виде |
+| `create_structural_framing_system` | Создание системы несущих балок |
+| `delete_element` | Удаление элементов по ID |
+| `operate_element` | Операции с элементами (выбор, цвет, скрытие и т.д.) |
+| `color_elements` | Раскраска элементов по значению параметра |
+| `tag_all_walls` | Маркировка всех стен на текущем виде |
+| `tag_all_rooms` | Маркировка всех помещений на текущем виде |
+| `export_room_data` | Экспорт данных всех помещений проекта |
+| `store_project_data` | Сохранение метаданных проекта в локальную базу |
+| `store_room_data` | Сохранение метаданных помещений в локальную базу |
+| `query_stored_data` | Запрос сохранённых данных проекта и помещений |
+| `send_code_to_revit` | Отправка C#-кода в Revit на выполнение |
+| `say_hello` | Приветственный диалог в Revit (проверка подключения) |
 
-## Testing
+## Тестирование
 
-The test project uses [Nice3point.TUnit.Revit](https://github.com/Nice3point/RevitUnit) to run integration tests against a live Revit instance. No separate addin installation is required — the framework injects into the running Revit process automatically.
+Тестовый проект использует [Nice3point.TUnit.Revit](https://github.com/Nice3point/RevitUnit) для интеграционных тестов против запущенного экземпляра Revit. Отдельно устанавливать надстройку не нужно — фреймворк сам внедряется в работающий процесс Revit.
 
-### Prerequisites
+### Предварительные требования
 
-- **.NET 10 SDK** — required by Nice3point.Revit.Sdk 6.1.0. Install via `winget install Microsoft.DotNet.SDK.10`
-- **Autodesk Revit 2026** (or 2025) — must be installed and licensed on your machine
+- **.NET 10 SDK** — требуется для Nice3point.Revit.Sdk 6.1.0. Установка: `winget install Microsoft.DotNet.SDK.10`
+- **Autodesk Revit 2026** (или 2025) — должен быть установлен и лицензирован на машине
 
-### Running Tests
+### Запуск тестов
 
-1. Open Revit 2026 (or 2025) and wait for it to fully load
-2. Run the tests from the command line:
+1. Откройте Revit 2026 (или 2025) и дождитесь полной загрузки.
+2. Запустите тесты из командной строки:
 
 ```bash
-# For Revit 2026
+# Для Revit 2026
 dotnet test -c Debug.R26 -r win-x64 tests/commandset
 
-# For Revit 2025
+# Для Revit 2025
 dotnet test -c Debug.R25 -r win-x64 tests/commandset
 ```
 
-> **Note:** The `-r win-x64` flag is required on ARM64 machines because the Revit API assemblies are x64-only.
+> **Примечание:** флаг `-r win-x64` обязателен на ARM64-машинах, так как сборки Revit API существуют только для x64.
 
-Alternatively, you can use `dotnet run`:
+Либо можно использовать `dotnet run`:
 
 ```bash
 cd tests/commandset
 dotnet run -c Debug.R26
 ```
 
-### IDE Support
+### Поддержка IDE
 
-- **JetBrains Rider** — enable "Testing Platform support" in Settings > Build, Execution, Deployment > Unit Testing > Testing Platform
-- **Visual Studio** — tests should be discoverable through the standard Test Explorer
+- **JetBrains Rider** — включите «Testing Platform support» в Settings > Build, Execution, Deployment > Unit Testing > Testing Platform.
+- **Visual Studio** — тесты должны отображаться в стандартном Test Explorer.
 
-### Test Structure
+### Структура тестов
 
-| Directory | Purpose |
-|-----------|---------|
-| `tests/commandset/AssemblyInfo.cs` | Global `[assembly: TestExecutor<RevitThreadExecutor>]` registration |
-| `tests/commandset/Architecture/` | Tests for level and room creation commands |
-| `tests/commandset/DataExtraction/` | Tests for model statistics, room data export, and material quantities |
-| `tests/commandset/ColorSplashTests.cs` | Tests for color override functionality |
-| `tests/commandset/TagRoomsTests.cs` | Tests for room tagging functionality |
+| Каталог | Назначение |
+|---------|------------|
+| `tests/commandset/AssemblyInfo.cs` | Глобальная регистрация `[assembly: TestExecutor<RevitThreadExecutor>]` |
+| `tests/commandset/Architecture/` | Тесты команд создания уровней и помещений |
+| `tests/commandset/DataExtraction/` | Тесты статистики модели, экспорта помещений и объёмов материалов |
+| `tests/commandset/ColorSplashTests.cs` | Тесты переопределения цвета |
+| `tests/commandset/TagRoomsTests.cs` | Тесты маркировки помещений |
 
-### Writing New Tests
+### Как писать новые тесты
 
-Test classes inherit from `RevitApiTest` and use TUnit's async assertion API:
+Тестовые классы наследуются от `RevitApiTest` и используют асинхронные проверки TUnit:
 
 ```csharp
 public class MyTests : RevitApiTest
@@ -240,9 +242,9 @@ public class MyTests : RevitApiTest
 }
 ```
 
-## Development
+## Разработка
 
-### MCP Server
+### MCP-сервер
 
 ```bash
 cd server
@@ -250,66 +252,67 @@ npm install
 npm run build
 ```
 
-The server compiles TypeScript to `server/build/`. During development you can run it directly with `npx tsx server/src/index.ts`.
+Сервер компилирует TypeScript в `server/build/`. Во время разработки его можно запускать напрямую: `npx tsx server/src/index.ts`.
 
-### Revit Plugin + Command Set
+### Плагин Revit и набор команд
 
-Open `mcp-servers-for-revit.sln` in Visual Studio. The solution contains both the plugin and command set projects. Build configurations target Revit 2020-2026:
+Откройте `mcp-servers-for-revit.sln` в Visual Studio. Решение содержит проекты плагина и набора команд. Конфигурации сборки охватывают Revit 2020–2026:
 
-- **Revit 2020-2024**: .NET Framework 4.8 (`Release R20` through `Release R24`)
-- **Revit 2025-2026**: .NET 8 (`Release R25`, `Release R26`)
+- **Revit 2020–2024**: .NET Framework 4.8 (`Release R20` … `Release R24`)
+- **Revit 2025–2026**: .NET 8 (`Release R25`, `Release R26`)
 
-Building the solution automatically assembles the complete deployable layout in `plugin/bin/AddIn <year> <config>/` - the command set is copied into the plugin's `Commands/` folder as part of the build.
+При сборке решения автоматически собирается готовый к установке комплект в `plugin/bin/AddIn <год> <конфигурация>/` — набор команд копируется в папку `Commands/` плагина.
 
-## Project Structure
+## Структура проекта
 
 ```
 mcp-servers-for-revit/
-├── mcp-servers-for-revit.sln    # Combined solution (plugin + commandset + tests)
-├── command.json     # Command set manifest
-├── server/          # MCP server (TypeScript) - tools exposed to AI clients
-├── plugin/          # Revit add-in (C#) - WebSocket bridge inside Revit
-├── commandset/      # Command implementations (C#) - Revit API operations
-├── tests/           # Integration tests (C#) - TUnit tests against live Revit
-├── assets/          # Images for documentation
-├── .github/         # CI/CD workflows, contributing guide, code of conduct
+├── mcp-servers-for-revit.sln    # Общее решение (плагин + набор команд + тесты)
+├── command.json                 # Манифест набора команд
+├── server/                      # MCP-сервер (TypeScript) — инструменты для ИИ
+├── plugin/                      # Надстройка Revit (C#) — мост внутри Revit
+├── commandset/                  # Реализация команд (C#) — операции Revit API
+├── tests/                       # Интеграционные тесты (C#) — TUnit против живого Revit
+├── assets/                      # Изображения для документации
+├── .github/                     # CI/CD, руководство для контрибьюторов, кодекс поведения
 ├── LICENSE
-└── README.md
+├── README.md
+└── README_en.md
 ```
 
-## Releasing
+## Релиз
 
-A single `v*` tag drives the entire release. The [release workflow](.github/workflows/release.yml) automatically:
+Все релизы запускаются одним тегом `v*`. [Workflow релиза](.github/workflows/release.yml) автоматически:
 
-- Builds the Revit plugin + command set for Revit 2020-2026
-- Creates a GitHub release with `mcp-servers-for-revit-vX.Y.Z-Revit<year>.zip` assets
-- Publishes the MCP server to npm as [`mcp-server-for-revit`](https://www.npmjs.com/package/mcp-server-for-revit)
+- собирает плагин Revit и набор команд для Revit 2020–2026;
+- создаёт GitHub-релиз с архивами `mcp-servers-for-revit-vX.Y.Z-Revit<год>.zip`;
+- публикует MCP-сервер в npm как [`mcp-server-for-revit`](https://www.npmjs.com/package/mcp-server-for-revit).
 
-To create a release:
+Чтобы выпустить релиз:
 
-1. Run the bump script (updates `server/package.json`, `server/package-lock.json`, and `plugin/Properties/AssemblyInfo.cs`, then commits and tags):
+1. Запустите скрипт обновления версии (обновляет `server/package.json`, `server/package-lock.json` и `plugin/Properties/AssemblyInfo.cs`, затем делает коммит и тег):
    ```powershell
    ./scripts/release.ps1 -Version X.Y.Z
    ```
 
-2. Push to trigger the workflow:
+2. Отправьте изменения, чтобы запустить workflow:
    ```bash
    git push origin main --tags
    ```
 
 > [!NOTE]
-> npm publish uses [trusted publishing](https://docs.npmjs.com/trusted-publishers/) via OIDC — no npm token is required. Provenance attestation is generated automatically.
+> Публикация в npm использует [trusted publishing](https://docs.npmjs.com/trusted-publishers/) через OIDC — npm-токен не требуется. Provenance-аттестация создаётся автоматически.
 
-## Acknowledgements
+## Благодарности
 
-This project is a fork of the work by the [mcp-servers-for-revit](https://github.com/mcp-servers-for-revit) team. The original repositories:
+Этот проект — форк работы команды [mcp-servers-for-revit](https://github.com/mcp-servers-for-revit). Оригинальные репозитории:
 
-- [revit-mcp](https://github.com/mcp-servers-for-revit/revit-mcp) - MCP server
-- [revit-mcp-plugin](https://github.com/mcp-servers-for-revit/revit-mcp-plugin) - Revit plugin
-- [revit-mcp-commandset](https://github.com/mcp-servers-for-revit/revit-mcp-commandset) - Command set
+- [revit-mcp](https://github.com/mcp-servers-for-revit/revit-mcp) — MCP-сервер
+- [revit-mcp-plugin](https://github.com/mcp-servers-for-revit/revit-mcp-plugin) — плагин Revit
+- [revit-mcp-commandset](https://github.com/mcp-servers-for-revit/revit-mcp-commandset) — набор команд
 
-Thank you to the original authors for creating the foundation that this project builds upon.
+Спасибо авторам оригинала за основу, на которой построен этот проект.
 
-## License
+## Лицензия
 
 [MIT](LICENSE)
