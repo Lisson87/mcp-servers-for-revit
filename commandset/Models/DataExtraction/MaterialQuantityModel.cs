@@ -34,6 +34,9 @@ namespace RevitMCPCommandSet.Models.DataExtraction
     /// </summary>
     public class GetMaterialQuantitiesResult
     {
+        [JsonProperty("documentTitle")]
+        public string DocumentTitle { get; set; }
+
         [JsonProperty("totalMaterials")]
         public int TotalMaterials { get; set; }
 

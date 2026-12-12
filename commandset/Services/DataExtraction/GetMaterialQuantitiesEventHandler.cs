@@ -124,6 +124,7 @@ namespace RevitMCPCommandSet.Services.DataExtraction
 
                 ResultInfo = new GetMaterialQuantitiesResult
                 {
+                    DocumentTitle = doc.Title,
                     TotalMaterials = materials.Count,
                     TotalArea = totalArea,
                     TotalVolume = totalVolume,

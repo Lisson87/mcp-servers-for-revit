@@ -52,6 +52,9 @@ namespace RevitMCPCommandSet.Models.DataExtraction
     /// </summary>
     public class ExportRoomDataResult
     {
+        [JsonProperty("documentTitle")]
+        public string DocumentTitle { get; set; }
+
         [JsonProperty("totalRooms")]
         public int TotalRooms { get; set; }
 

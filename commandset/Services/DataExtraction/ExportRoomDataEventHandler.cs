@@ -80,6 +80,7 @@ namespace RevitMCPCommandSet.Services.DataExtraction
 
                 ResultInfo = new ExportRoomDataResult
                 {
+                    DocumentTitle = doc.Title,
                     TotalRooms = rooms.Count,
                     TotalArea = totalArea,
                     Rooms = rooms,

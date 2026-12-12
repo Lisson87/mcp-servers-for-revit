@@ -88,6 +88,12 @@ export function clean(
   return Object.keys(out).length ? out : undefined;
 }
 
+export function roundTo(value: number, digits = 2): number {
+  if (!Number.isFinite(value)) return 0;
+  const factor = 10 ** digits;
+  return Math.round(value * factor) / factor;
+}
+
 export function json(value: unknown, detail: Detail = "summary"): string {
   let text: string;
   try {
