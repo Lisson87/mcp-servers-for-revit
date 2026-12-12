@@ -29,6 +29,7 @@ const CORE = [
   "create_level",
   "create_line_based_element",
   "create_walls_batch",
+  "draw_level",
   "create_point_based_element",
   "create_surface_based_element",
   "place_openings",

@@ -132,6 +132,11 @@
       "commandName": "place_openings_batch",
       "description": "Place doors and windows by host wall index",
       "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "draw_level",
+      "description": "Draw a floor in one call: levels, walls, openings, floors, rooms",
+      "assemblyPath": "RevitMCPCommandSet.dll"
     }
   ]
 }

@@ -21,6 +21,7 @@ export function registerCreateWallsBatchTool(server: McpServer) {
             t: z.number().optional().describe("Thickness, mm."),
             wallTypeName: z.string().optional().describe("Type name."),
             offset: z.number().optional().describe("Base offset, mm."),
+            ref: z.string().optional().describe("Idempotency key."),
           })
         )
         .describe("Walls to create; index is used by place_openings_batch."),

@@ -118,9 +118,9 @@ Tool definitions are sent to the model on every request, so the set can be limit
 | Profile | Tools | Purpose |
 | ------- | ----- | ------- |
 | `read` | 9 | read-only audit |
-| `core` (default) | 16 | everyday drafting |
-| `draw` | 22 | `core` + grids, dimensions, framing, tags |
-| `full` | 30 | every tool |
+| `core` (default) | 17 | everyday drafting |
+| `draw` | 23 | `core` + grids, dimensions, framing, tags |
+| `full` | 31 | every tool |
 
 An explicit list is also accepted: `REVIT_MCP_PROFILE=core,analyze_model_statistics` — profiles and individual names are merged. An unknown value falls back to `core` with a warning on stderr.
 
@@ -129,6 +129,8 @@ Set the variable in the MCP client configuration, in the local server `environme
 Large results (`export_room_data`, `get_material_quantities`, `analyze_model_statistics`) are written to `%TEMP%\revit-mcp\<document>-<kind>.json`; the response carries the path and a summary, and `inline: true` also returns the data.
 
 `model_survey` is cached in `revit-data.db` per document: a repeated call on an unchanged file returns `cached: true`; `refresh: true` rescans, `filter` and `limit` narrow the lists, `since` returns only changes.
+
+`draw_level` draws a floor in one transaction group (one undo step): levels → walls → openings → floors → rooms. `dryRun: true` validates levels, types, opening geometry and room contours; a `ref` on an element makes a repeated run idempotent.
 
 ![Claude Desktop connection](./assets/claude.png)
 
@@ -165,6 +167,7 @@ Tools outside the active profile are not registered and are invisible to the cli
 | `create_point_based_element` | Create point-based elements (door, window, furniture) |
 | `create_line_based_element` | Create line-based elements (wall, beam, pipe) |
 | `create_walls_batch` | Create walls in one call by segments |
+| `draw_level` | Draw a floor in one call: levels, walls, openings, floors, rooms |
 | `place_openings_batch` | Place doors/windows by host wall index |
 | `create_surface_based_element` | Create surface-based elements (floor, ceiling, roof) |
 | `create_grid` | Create a grid system with smart spacing generation |

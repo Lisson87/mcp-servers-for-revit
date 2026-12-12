@@ -118,9 +118,9 @@ Claude Desktop → Settings → Developer → Edit Config → `claude_desktop_co
 | Профиль | Инструментов | Назначение |
 | ------- | ------------ | ---------- |
 | `read` | 9 | только чтение и аудит модели |
-| `core` (по умолчанию) | 16 | повседневное черчение |
-| `draw` | 22 | `core` + сетки, размеры, каркас, марки |
-| `full` | 30 | все инструменты |
+| `core` (по умолчанию) | 17 | повседневное черчение |
+| `draw` | 23 | `core` + сетки, размеры, каркас, марки |
+| `full` | 31 | все инструменты |
 
 Можно перечислить инструменты явно: `REVIT_MCP_PROFILE=core,analyze_model_statistics` — профили и отдельные имена складываются. Неизвестное значение приводит к `core` и предупреждению в stderr.
 
@@ -129,6 +129,8 @@ Claude Desktop → Settings → Developer → Edit Config → `claude_desktop_co
 Большие ответы (`export_room_data`, `get_material_quantities`, `analyze_model_statistics`) пишутся в `%TEMP%\revit-mcp\<документ>-<вид>.json`, в ответе — путь и сводка; `inline: true` дополнительно возвращает данные в чат.
 
 `model_survey` кэшируется в `revit-data.db` по документу: повторный вызов при неизменном файле отдаёт `cached: true`; `refresh: true` — пересканировать, `filter` и `limit` — сузить списки, `since` — только изменения с указанного времени.
+
+`draw_level` выполняет этаж одной группой транзакций (один шаг Undo): уровни → стены → проёмы → перекрытия → помещения. `dryRun: true` проверяет уровни, типы, геометрию проёмов и контур помещений; `ref` на элементе делает повторный запуск идемпотентным.
 
 ![Подключение Claude Desktop](./assets/claude.png)
 
@@ -165,6 +167,7 @@ Claude Desktop → Settings → Developer → Edit Config → `claude_desktop_co
 | `create_point_based_element` | Создание точечных элементов (двери, окна, мебель) |
 | `create_line_based_element` | Создание линейных элементов (стены, балки, трубы) |
 | `create_walls_batch` | Пакетное создание стен по отрезкам |
+| `draw_level` | Этаж одним вызовом: уровни, стены, проёмы, перекрытия, помещения |
 | `place_openings_batch` | Двери и окна по индексу стены |
 | `create_surface_based_element` | Создание поверхностных элементов (перекрытия, потолки, крыши) |
 | `create_grid` | Создание сетки с автоматическим шагом |

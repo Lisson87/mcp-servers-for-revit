@@ -34,7 +34,7 @@ Restart Claude Desktop. When you see the hammer icon, the MCP server is connecte
 
 ## Supported Tools
 
-Tool registration is limited by `REVIT_MCP_PROFILE`: `read` (9 tools), `core` (16, default), `draw` (22) or `full` (30). The table below lists the full set. An explicit comma-separated list is also accepted.
+Tool registration is limited by `REVIT_MCP_PROFILE`: `read` (9 tools), `core` (17, default), `draw` (23) or `full` (31). The table below lists the full set. An explicit comma-separated list is also accepted.
 
 | Tool | Description |
 | ---- | ----------- |
@@ -48,6 +48,7 @@ Tool registration is limited by `REVIT_MCP_PROFILE`: `read` (9 tools), `core` (1
 | `create_point_based_element` | Create point-based elements (door, window, furniture) |
 | `create_line_based_element` | Create line-based elements (wall, beam, pipe) |
 | `create_walls_batch` | Create walls in one call by segments |
+| `draw_level` | Draw a floor in one call: levels, walls, openings, floors, rooms |
 | `place_openings_batch` | Place doors/windows by host wall index |
 | `create_surface_based_element` | Create surface-based elements (floor, ceiling, roof) |
 | `create_grid` | Create a grid system with smart spacing generation |

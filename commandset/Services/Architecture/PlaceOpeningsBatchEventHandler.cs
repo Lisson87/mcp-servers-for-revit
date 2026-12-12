@@ -103,14 +103,40 @@ namespace RevitMCPCommandSet.Services.Architecture
             var ids = new List<long>(new long[openings.Count]);
             var failures = new List<Dictionary<string, object>>();
             int wouldCreate = 0;
+            int skipped = 0;
+
+            Dictionary<string, long> refIndex = HasRefs(openings)
+                ? LoadOpeningRefs(doc)
+                : null;
 
             if (dryRun)
             {
+                var seenRefs = new HashSet<string>(StringComparer.Ordinal);
+                int existing = 0;
+
                 for (int i = 0; i < openings.Count; i++)
                 {
                     try
                     {
-                        ValidateOpening(doc, wallIds, openings[i] as JObject, i);
+                        JObject item = openings[i] as JObject;
+                        string refValue = item?.Value<string>("ref");
+
+                        if (!string.IsNullOrWhiteSpace(refValue))
+                        {
+                            string key = refValue.Trim();
+                            if (!seenRefs.Add(key))
+                            {
+                                throw new ArgumentException($"duplicate ref: {key}");
+                            }
+
+                            if (refIndex != null && refIndex.ContainsKey(key))
+                            {
+                                existing += 1;
+                                continue;
+                            }
+                        }
+
+                        ValidateOpening(doc, wallIds, item, i);
                         wouldCreate += 1;
                     }
                     catch (Exception ex)
@@ -124,6 +150,7 @@ namespace RevitMCPCommandSet.Services.Architecture
                     { "ok", failures.Count == 0 },
                     { "dryRun", true },
                     { "wouldCreate", wouldCreate },
+                    { "existing", existing },
                     { "fail", failures },
                     { "warn", _warnings },
                     { "ms", stopwatch.ElapsedMilliseconds },
@@ -133,9 +160,7 @@ namespace RevitMCPCommandSet.Services.Architecture
             using (var transaction = new Transaction(doc, "place_openings_batch"))
             {
                 var warningCollector = new BatchWarningCollector();
-                FailureHandlingOptions options = transaction.GetFailureHandlingOptions();
-                options.SetFailuresPreprocessor(warningCollector);
-                transaction.SetFailureHandlingOptions(options);
+                BatchFailure.Attach(transaction, warningCollector);
 
                 transaction.Start();
 
@@ -146,13 +171,36 @@ namespace RevitMCPCommandSet.Services.Architecture
                     var requests = new OpeningRequest[openings.Count];
                     var symbols = new FamilySymbol[openings.Count];
                     var preErrors = new string[openings.Count];
+                    var refs = new string[openings.Count];
+                    var existingIds = new long[openings.Count];
+                    var seenRefs = new HashSet<string>(StringComparer.Ordinal);
 
                     for (int i = 0; i < openings.Count; i++)
                     {
                         try
                         {
-                            requests[i] = ParseRequest(openings[i] as JObject, wallIds, i);
-                            symbols[i] = ResolveRequestSymbol(requests[i]);
+                            JObject item = openings[i] as JObject;
+                            string refValue = item?.Value<string>("ref");
+                            if (!string.IsNullOrWhiteSpace(refValue))
+                            {
+                                string key = refValue.Trim();
+                                if (!seenRefs.Add(key))
+                                {
+                                    throw new ArgumentException($"duplicate ref: {key}");
+                                }
+
+                                refs[i] = key;
+                                if (refIndex != null && refIndex.TryGetValue(key, out long existingId))
+                                {
+                                    existingIds[i] = existingId;
+                                }
+                            }
+
+                            requests[i] = ParseRequest(item, wallIds, i);
+                            if (existingIds[i] == 0)
+                            {
+                                symbols[i] = ResolveRequestSymbol(requests[i]);
+                            }
                         }
                         catch (Exception ex)
                         {
@@ -168,11 +216,18 @@ namespace RevitMCPCommandSet.Services.Architecture
                             continue;
                         }
 
+                        if (existingIds[i] != 0)
+                        {
+                            ids[i] = existingIds[i];
+                            skipped += 1;
+                            continue;
+                        }
+
                         SubTransaction subTransaction = new SubTransaction(doc);
                         try
                         {
                             subTransaction.Start();
-                            ids[i] = PlaceOpening(doc, requests[i], symbols[i]);
+                            ids[i] = PlaceOpening(doc, requests[i], symbols[i], refs[i]);
                             subTransaction.Commit();
                         }
                         catch (Exception ex)
@@ -211,13 +266,14 @@ namespace RevitMCPCommandSet.Services.Architecture
                 { "ok", failures.Count == 0 },
                 { "ids", ids },
                 { "created", created },
+                { "skipped", skipped },
                 { "fail", failures },
                 { "warn", _warnings },
                 { "ms", stopwatch.ElapsedMilliseconds },
             };
         }
 
-        private long PlaceOpening(Document doc, OpeningRequest request, FamilySymbol symbol)
+        private long PlaceOpening(Document doc, OpeningRequest request, FamilySymbol symbol, string refValue)
         {
             Wall wall = GetWall(doc, request.HostId);
 
@@ -264,6 +320,12 @@ namespace RevitMCPCommandSet.Services.Architecture
             {
                 throw new InvalidOperationException("NewFamilyInstance returned null");
             }
+
+            if (!string.IsNullOrWhiteSpace(refValue))
+            {
+                ElementRef.Set(instance, refValue);
+            }
+
 
             if (request.Kind == "window")
             {
@@ -588,6 +650,32 @@ namespace RevitMCPCommandSet.Services.Architecture
                 .OfCategory(category)
                 .Cast<FamilySymbol>()
                 .ToList();
+        }
+
+        private static bool HasRefs(JArray items)
+        {
+            foreach (JToken token in items)
+            {
+                if (token is JObject item && !string.IsNullOrWhiteSpace(item.Value<string>("ref")))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static Dictionary<string, long> LoadOpeningRefs(Document doc)
+        {
+            var elements = new List<Element>();
+            elements.AddRange(new FilteredElementCollector(doc)
+                .OfCategory(BuiltInCategory.OST_Doors)
+                .WhereElementIsNotElementType());
+            elements.AddRange(new FilteredElementCollector(doc)
+                .OfCategory(BuiltInCategory.OST_Windows)
+                .WhereElementIsNotElementType());
+
+            return ElementRef.Load(elements);
         }
 
         private static Dictionary<string, object> Failure(int index, string why)

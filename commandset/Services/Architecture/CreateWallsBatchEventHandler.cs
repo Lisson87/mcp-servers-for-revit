@@ -11,29 +11,6 @@ using RevitMCPSDK.API.Interfaces;
 namespace RevitMCPCommandSet.Services.Architecture
 {
     /// <summary>
-    /// Collects warnings raised by a batch transaction and dismisses them so the
-    /// batch never stops on a modal dialog.
-    /// </summary>
-    public class BatchWarningCollector : IFailuresPreprocessor
-    {
-        public List<string> Warnings { get; } = new List<string>();
-
-        public FailureProcessingResult PreprocessFailures(FailuresAccessor accessor)
-        {
-            foreach (FailureMessageAccessor failure in accessor.GetFailureMessages())
-            {
-                if (failure.GetSeverity() == FailureSeverity.Warning)
-                {
-                    Warnings.Add(failure.GetDescriptionText());
-                    accessor.DeleteWarning(failure);
-                }
-            }
-
-            return FailureProcessingResult.Continue;
-        }
-    }
-
-    /// <summary>
     /// Creates walls from a compact batch payload. Units are millimetres.
     /// Wall types are resolved by name or by thickness; a missing thickness
     /// type is duplicated from the first basic wall type once per batch.
@@ -130,14 +107,40 @@ namespace RevitMCPCommandSet.Services.Architecture
             var ids = new List<long>(new long[wallsJson.Count]);
             var failures = new List<Dictionary<string, object>>();
             int wouldCreate = 0;
+            int skipped = 0;
+
+            Dictionary<string, long> refIndex = HasRefs(wallsJson)
+                ? ElementRef.Load(new FilteredElementCollector(doc).OfClass(typeof(Wall)).WhereElementIsNotElementType())
+                : null;
 
             if (dryRun)
             {
+                var seenRefs = new HashSet<string>(StringComparer.Ordinal);
+                int existing = 0;
+
                 for (int i = 0; i < wallsJson.Count; i++)
                 {
                     try
                     {
-                        ValidateWall(doc, level, wallsJson[i] as JObject, defaultType, defaultThickness, defaultHeight);
+                        JObject item = wallsJson[i] as JObject;
+                        string refValue = item?.Value<string>("ref");
+
+                        if (!string.IsNullOrWhiteSpace(refValue))
+                        {
+                            string key = refValue.Trim();
+                            if (!seenRefs.Add(key))
+                            {
+                                throw new ArgumentException($"duplicate ref: {key}");
+                            }
+
+                            if (refIndex != null && refIndex.ContainsKey(key))
+                            {
+                                existing += 1;
+                                continue;
+                            }
+                        }
+
+                        ValidateWall(doc, level, item, defaultType, defaultThickness, defaultHeight);
                         wouldCreate += 1;
                     }
                     catch (Exception ex)
@@ -151,6 +154,7 @@ namespace RevitMCPCommandSet.Services.Architecture
                     { "ok", failures.Count == 0 },
                     { "dryRun", true },
                     { "wouldCreate", wouldCreate },
+                    { "existing", existing },
                     { "fail", failures },
                     { "warn", _warnings },
                     { "ms", stopwatch.ElapsedMilliseconds },
@@ -160,9 +164,7 @@ namespace RevitMCPCommandSet.Services.Architecture
             using (var transaction = new Transaction(doc, "create_walls_batch"))
             {
                 var warningCollector = new BatchWarningCollector();
-                FailureHandlingOptions options = transaction.GetFailureHandlingOptions();
-                options.SetFailuresPreprocessor(warningCollector);
-                transaction.SetFailureHandlingOptions(options);
+                BatchFailure.Attach(transaction, warningCollector);
 
                 transaction.Start();
 
@@ -173,6 +175,9 @@ namespace RevitMCPCommandSet.Services.Architecture
                     // references, and Revit does not allow nested subtransactions.
                     var wallTypes = new WallType[wallsJson.Count];
                     var preErrors = new string[wallsJson.Count];
+                    var refs = new string[wallsJson.Count];
+                    var existingIds = new long[wallsJson.Count];
+                    var seenRefs = new HashSet<string>(StringComparer.Ordinal);
 
                     for (int i = 0; i < wallsJson.Count; i++)
                     {
@@ -184,9 +189,28 @@ namespace RevitMCPCommandSet.Services.Architecture
                                 throw new ArgumentException("wall entry must be an object");
                             }
 
-                            string typeName = item.Value<string>("wallTypeName") ?? item.Value<string>("type") ?? defaultType;
-                            double thicknessMm = item.Value<double?>("t") ?? defaultThickness;
-                            wallTypes[i] = ResolveWallType(typeName, thicknessMm);
+                            string refValue = item.Value<string>("ref");
+                            if (!string.IsNullOrWhiteSpace(refValue))
+                            {
+                                string key = refValue.Trim();
+                                if (!seenRefs.Add(key))
+                                {
+                                    throw new ArgumentException($"duplicate ref: {key}");
+                                }
+
+                                refs[i] = key;
+                                if (refIndex != null && refIndex.TryGetValue(key, out long existingId))
+                                {
+                                    existingIds[i] = existingId;
+                                }
+                            }
+
+                            if (existingIds[i] == 0)
+                            {
+                                string typeName = item.Value<string>("wallTypeName") ?? item.Value<string>("type") ?? defaultType;
+                                double thicknessMm = item.Value<double?>("t") ?? defaultThickness;
+                                wallTypes[i] = ResolveWallType(typeName, thicknessMm);
+                            }
                         }
                         catch (Exception ex)
                         {
@@ -202,6 +226,13 @@ namespace RevitMCPCommandSet.Services.Architecture
                             continue;
                         }
 
+                        if (existingIds[i] != 0)
+                        {
+                            ids[i] = existingIds[i];
+                            skipped += 1;
+                            continue;
+                        }
+
                         SubTransaction subTransaction = new SubTransaction(doc);
                         try
                         {
@@ -212,7 +243,8 @@ namespace RevitMCPCommandSet.Services.Architecture
                                 wallsJson[i] as JObject,
                                 wallTypes[i],
                                 defaultHeight,
-                                defaultOffset);
+                                defaultOffset,
+                                refs[i]);
                             subTransaction.Commit();
                         }
                         catch (Exception ex)
@@ -251,6 +283,7 @@ namespace RevitMCPCommandSet.Services.Architecture
                 { "ok", failures.Count == 0 },
                 { "ids", ids },
                 { "created", created },
+                { "skipped", skipped },
                 { "fail", failures },
                 { "warn", _warnings },
                 { "ms", stopwatch.ElapsedMilliseconds },
@@ -263,7 +296,8 @@ namespace RevitMCPCommandSet.Services.Architecture
             JObject item,
             WallType wallType,
             double defaultHeight,
-            double defaultOffset)
+            double defaultOffset,
+            string refValue)
         {
             if (item == null)
             {
@@ -310,6 +344,12 @@ namespace RevitMCPCommandSet.Services.Architecture
             {
                 throw new InvalidOperationException("Wall.Create returned null");
             }
+
+            if (!string.IsNullOrWhiteSpace(refValue))
+            {
+                ElementRef.Set(wall, refValue);
+            }
+
             return wall.Id.GetValue();
         }
 
@@ -472,6 +512,19 @@ namespace RevitMCPCommandSet.Services.Architecture
             }
 
             return level;
+        }
+
+        private static bool HasRefs(JArray items)
+        {
+            foreach (JToken token in items)
+            {
+                if (token is JObject item && !string.IsNullOrWhiteSpace(item.Value<string>("ref")))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static Dictionary<string, object> Failure(int index, string why)

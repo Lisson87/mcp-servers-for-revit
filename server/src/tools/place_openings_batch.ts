@@ -21,6 +21,7 @@ export function registerPlaceOpeningsBatchTool(server: McpServer) {
             h: z.number().describe("Height, mm."),
             sill: z.number().optional().describe("Sill height, mm; windows only."),
             flip: z.boolean().optional().describe("Flip facing."),
+            ref: z.string().optional().describe("Idempotency key."),
           })
         )
         .describe("Openings to place."),
