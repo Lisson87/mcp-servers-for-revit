@@ -8,10 +8,10 @@ export function registerCreateWallsBatchTool(server: McpServer) {
     "create_walls_batch",
     "Create walls in one call; mm, level by name, type by name or thickness.",
     {
-      level: z.string().describe("Level name."),
+      levelName: z.string().describe("Level name."),
       height: z.number().default(3000).describe("Wall height, mm."),
       thickness: z.number().default(200).describe("Default thickness, mm."),
-      type: z.string().optional().describe("Default wall type name."),
+      wallTypeName: z.string().optional().describe("Default wall type name; by thickness if omitted."),
       offset: z.number().default(0).describe("Default base offset, mm."),
       walls: z
         .array(
@@ -19,7 +19,7 @@ export function registerCreateWallsBatchTool(server: McpServer) {
             p: z.array(z.number()).length(4).describe("[x0,y0,x1,y1], mm."),
             h: z.number().optional().describe("Height, mm."),
             t: z.number().optional().describe("Thickness, mm."),
-            type: z.string().optional().describe("Type name."),
+            wallTypeName: z.string().optional().describe("Type name."),
             offset: z.number().optional().describe("Base offset, mm."),
           })
         )

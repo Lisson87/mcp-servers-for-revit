@@ -126,6 +126,10 @@ Claude Desktop → Settings → Developer → Edit Config → `claude_desktop_co
 
 Переменная задаётся в конфигурации MCP-клиента, в блоке окружения локального сервера (`environment`), либо в окружении пользователя Windows.
 
+Большие ответы (`export_room_data`, `get_material_quantities`, `analyze_model_statistics`) пишутся в `%TEMP%\revit-mcp\<документ>-<вид>.json`, в ответе — путь и сводка; `inline: true` дополнительно возвращает данные в чат.
+
+`model_survey` кэшируется в `revit-data.db` по документу: повторный вызов при неизменном файле отдаёт `cached: true`; `refresh: true` — пересканировать, `filter` и `limit` — сузить списки, `since` — только изменения с указанного времени.
+
 ![Подключение Claude Desktop](./assets/claude.png)
 
 ## Установка плагина Revit вручную
@@ -155,9 +159,9 @@ Claude Desktop → Settings → Developer → Edit Config → `claude_desktop_co
 | `get_current_view_elements` | Элементы текущего активного вида |
 | `get_available_family_types` | Доступные типы семейств в текущем проекте |
 | `get_selected_elements` | Текущий выбранный элемент |
-| `get_material_quantities` | Расчёт объёмов и спецификаций материалов |
+| `get_material_quantities` | Объёмы материалов в JSON-файл со сводкой |
 | `ai_element_filter` | Интеллектуальный поиск элементов для ИИ-ассистентов |
-| `analyze_model_statistics` | Анализ сложности модели с подсчётом элементов |
+| `analyze_model_statistics` | Статистика модели в JSON-файл со сводкой |
 | `create_point_based_element` | Создание точечных элементов (двери, окна, мебель) |
 | `create_line_based_element` | Создание линейных элементов (стены, балки, трубы) |
 | `create_walls_batch` | Пакетное создание стен по отрезкам |
@@ -173,7 +177,7 @@ Claude Desktop → Settings → Developer → Edit Config → `claude_desktop_co
 | `color_elements` | Раскраска элементов по значению параметра |
 | `tag_all_walls` | Маркировка всех стен на текущем виде |
 | `tag_all_rooms` | Маркировка всех помещений на текущем виде |
-| `export_room_data` | Экспорт данных всех помещений проекта |
+| `export_room_data` | Помещения в JSON-файл со сводкой |
 | `store_project_data` | Сохранение метаданных проекта в локальную базу |
 | `store_room_data` | Сохранение метаданных помещений в локальную базу |
 | `query_stored_data` | Запрос сохранённых данных проекта и помещений |

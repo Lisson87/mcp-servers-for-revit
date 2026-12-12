@@ -22,6 +22,10 @@ export function registerCreateSurfaceBasedElementTool(server: McpServer) {
               .number()
               .optional()
               .describe("Family type id; required."),
+            typeName: z
+              .string()
+              .optional()
+              .describe("Type name; used if typeId is omitted."),
             boundary: z
               .object({
                 outerLoop: z

@@ -13,6 +13,7 @@ export function registerPlaceOpeningsBatchTool(server: McpServer) {
         .array(
           z.object({
             k: z.enum(["door", "window"]).describe("Kind."),
+            symbolName: z.string().optional().describe("Type name; by size if omitted."),
             wall: z.number().optional().describe("Index in wallIds."),
             host: z.number().optional().describe("Host wall id instead of index."),
             at: z.number().describe("Distance from wall start, mm."),

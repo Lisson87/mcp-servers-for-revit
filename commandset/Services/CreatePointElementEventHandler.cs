@@ -80,6 +80,23 @@ namespace RevitMCPCommandSet.Services
                     }
                     if (builtInCategory == BuiltInCategory.INVALID)
                         continue;
+
+                    if (symbol == null && !string.IsNullOrWhiteSpace(data.TypeName))
+                    {
+                        symbol = new FilteredElementCollector(doc)
+                            .OfClass(typeof(FamilySymbol))
+                            .OfCategory(builtInCategory)
+                            .Cast<FamilySymbol>()
+                            .FirstOrDefault(fs =>
+                                string.Equals(fs.Name, data.TypeName, StringComparison.OrdinalIgnoreCase) ||
+                                string.Equals($"{fs.FamilyName}:{fs.Name}", data.TypeName, StringComparison.OrdinalIgnoreCase));
+
+                        if (symbol == null)
+                        {
+                            _warnings.Add($"Family type '{data.TypeName}' not found; default type used.");
+                        }
+                    }
+
                     if (symbol == null)
                     {
                         symbol = new FilteredElementCollector(doc)

@@ -25,6 +25,12 @@ public class PointElement
     public int TypeId { get; set; } = -1;
 
     /// <summary>
+    ///     Type name; used when TypeId is absent.
+    /// </summary>
+    [JsonProperty("typeName")]
+    public string TypeName { get; set; }
+
+    /// <summary>
     ///     定位点坐标
     /// </summary>
     [JsonProperty("locationPoint")]

@@ -116,9 +116,9 @@ namespace RevitMCPCommandSet.Services.Architecture
             double defaultHeight = _parameters.Value<double?>("height") ?? 3000;
             double defaultThickness = _parameters.Value<double?>("thickness") ?? 200;
             double defaultOffset = _parameters.Value<double?>("offset") ?? 0;
-            string defaultType = _parameters.Value<string>("type");
+            string defaultType = _parameters.Value<string>("wallTypeName") ?? _parameters.Value<string>("type");
 
-            Level level = ResolveLevel(doc, _parameters.Value<string>("level"));
+            Level level = ResolveLevel(doc, _parameters.Value<string>("levelName") ?? _parameters.Value<string>("level"));
 
             _wallTypes = new FilteredElementCollector(doc)
                 .OfClass(typeof(WallType))
@@ -184,7 +184,7 @@ namespace RevitMCPCommandSet.Services.Architecture
                                 throw new ArgumentException("wall entry must be an object");
                             }
 
-                            string typeName = item.Value<string>("type") ?? defaultType;
+                            string typeName = item.Value<string>("wallTypeName") ?? item.Value<string>("type") ?? defaultType;
                             double thicknessMm = item.Value<double?>("t") ?? defaultThickness;
                             wallTypes[i] = ResolveWallType(typeName, thicknessMm);
                         }
@@ -323,7 +323,7 @@ namespace RevitMCPCommandSet.Services.Architecture
             double[] points = ReadPoints(item);
             double heightMm = item.Value<double?>("h") ?? defaultHeight;
             double thicknessMm = item.Value<double?>("t") ?? defaultThickness;
-            string typeName = item.Value<string>("type") ?? defaultType;
+            string typeName = item.Value<string>("wallTypeName") ?? item.Value<string>("type") ?? defaultType;
 
             if (heightMm <= 0)
             {

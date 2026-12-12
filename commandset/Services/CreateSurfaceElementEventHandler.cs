@@ -98,6 +98,46 @@ namespace RevitMCPCommandSet.Services
                     }
                     if (builtInCategory == BuiltInCategory.INVALID)
                         continue;
+
+                    if (!string.IsNullOrWhiteSpace(data.TypeName))
+                    {
+                        switch (builtInCategory)
+                        {
+                            case BuiltInCategory.OST_Floors:
+                                if (floorType == null)
+                                {
+                                    floorType = new FilteredElementCollector(doc)
+                                        .OfClass(typeof(FloorType))
+                                        .Cast<FloorType>()
+                                        .FirstOrDefault(t => string.Equals(t.Name, data.TypeName, StringComparison.OrdinalIgnoreCase));
+                                }
+                                break;
+                            case BuiltInCategory.OST_Roofs:
+                                if (roofType == null)
+                                {
+                                    roofType = new FilteredElementCollector(doc)
+                                        .OfClass(typeof(RoofType))
+                                        .Cast<RoofType>()
+                                        .FirstOrDefault(t => string.Equals(t.Name, data.TypeName, StringComparison.OrdinalIgnoreCase));
+                                }
+                                break;
+                            case BuiltInCategory.OST_Ceilings:
+                                if (ceilingType == null)
+                                {
+                                    ceilingType = new FilteredElementCollector(doc)
+                                        .OfClass(typeof(CeilingType))
+                                        .Cast<CeilingType>()
+                                        .FirstOrDefault(t => string.Equals(t.Name, data.TypeName, StringComparison.OrdinalIgnoreCase));
+                                }
+                                break;
+                        }
+
+                        if (floorType == null && roofType == null && ceilingType == null)
+                        {
+                            _warnings.Add($"Type '{data.TypeName}' not found; default type used.");
+                        }
+                    }
+
                     switch (builtInCategory)
                     {
                         case BuiltInCategory.OST_Floors:

@@ -126,6 +126,10 @@ An explicit list is also accepted: `REVIT_MCP_PROFILE=core,analyze_model_statist
 
 Set the variable in the MCP client configuration, in the local server `environment` block, or in the Windows user environment.
 
+Large results (`export_room_data`, `get_material_quantities`, `analyze_model_statistics`) are written to `%TEMP%\revit-mcp\<document>-<kind>.json`; the response carries the path and a summary, and `inline: true` also returns the data.
+
+`model_survey` is cached in `revit-data.db` per document: a repeated call on an unchanged file returns `cached: true`; `refresh: true` rescans, `filter` and `limit` narrow the lists, `since` returns only changes.
+
 ![Claude Desktop connection](./assets/claude.png)
 
 ## Revit Plugin Setup
@@ -155,9 +159,9 @@ Tools outside the active profile are not registered and are invisible to the cli
 | `get_current_view_elements` | Get elements from the current active view |
 | `get_available_family_types` | Get available family types in current project |
 | `get_selected_elements` | Get currently selected elements |
-| `get_material_quantities` | Calculate material quantities and takeoffs |
+| `get_material_quantities` | Material quantities into a JSON file |
 | `ai_element_filter` | Intelligent element querying tool for AI assistants |
-| `analyze_model_statistics` | Analyze model complexity with element counts |
+| `analyze_model_statistics` | Model statistics into a JSON file |
 | `create_point_based_element` | Create point-based elements (door, window, furniture) |
 | `create_line_based_element` | Create line-based elements (wall, beam, pipe) |
 | `create_walls_batch` | Create walls in one call by segments |
@@ -173,7 +177,7 @@ Tools outside the active profile are not registered and are invisible to the cli
 | `color_elements` | Color elements based on a parameter value |
 | `tag_all_walls` | Tag all walls in the current view |
 | `tag_all_rooms` | Tag all rooms in the current view |
-| `export_room_data` | Export all room data from the project |
+| `export_room_data` | Rooms into a JSON file |
 | `store_project_data` | Store project metadata in local database |
 | `store_room_data` | Store room metadata in local database |
 | `query_stored_data` | Query stored project and room data |

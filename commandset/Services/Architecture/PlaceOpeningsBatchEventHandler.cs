@@ -152,7 +152,7 @@ namespace RevitMCPCommandSet.Services.Architecture
                         try
                         {
                             requests[i] = ParseRequest(openings[i] as JObject, wallIds, i);
-                            symbols[i] = ResolveSymbol(doc, requests[i].Kind, requests[i].WidthMm, requests[i].HeightMm);
+                            symbols[i] = ResolveRequestSymbol(requests[i]);
                         }
                         catch (Exception ex)
                         {
@@ -356,6 +356,7 @@ namespace RevitMCPCommandSet.Services.Architecture
                 Index = openingIndex,
                 Kind = kind,
                 HostId = hostId,
+                SymbolName = item.Value<string>("symbolName") ?? item.Value<string>("symbol"),
                 AtMm = item.Value<double?>("at") ?? (widthMm / 2.0),
                 WidthMm = widthMm,
                 HeightMm = heightMm,
@@ -364,7 +365,31 @@ namespace RevitMCPCommandSet.Services.Architecture
             };
         }
 
-        private FamilySymbol ResolveSymbol(Document doc, string kind, double widthMm, double heightMm)
+        private FamilySymbol ResolveRequestSymbol(OpeningRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request.SymbolName))
+            {
+                return ResolveSymbol(request.Kind, request.WidthMm, request.HeightMm);
+            }
+
+            string wanted = request.SymbolName;
+            List<FamilySymbol> pool = request.Kind == "window" ? _windowSymbols : _doorSymbols;
+
+            FamilySymbol named = pool.FirstOrDefault(s =>
+                string.Equals(s.Name, wanted, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals($"{s.Family.Name}:{s.Name}", wanted, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(s.Family.Name, wanted, StringComparison.OrdinalIgnoreCase));
+
+            if (named == null)
+            {
+                string available = string.Join(", ", pool.Take(10).Select(s => s.Name));
+                throw new ArgumentException($"symbol not found: {wanted}. Available: {available}");
+            }
+
+            return named;
+        }
+
+        private FamilySymbol ResolveSymbol(string kind, double widthMm, double heightMm)
         {
             FamilySymbol symbol = FindSymbol(kind, widthMm, heightMm);
             if (symbol != null)
@@ -578,6 +603,7 @@ namespace RevitMCPCommandSet.Services.Architecture
         {
             public int Index { get; set; }
             public string Kind { get; set; }
+            public string SymbolName { get; set; }
             public long HostId { get; set; }
             public double AtMm { get; set; }
             public double WidthMm { get; set; }

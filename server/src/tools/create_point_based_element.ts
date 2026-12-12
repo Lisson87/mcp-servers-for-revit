@@ -18,6 +18,10 @@ export function registerCreatePointBasedElementTool(server: McpServer) {
               .number()
               .optional()
               .describe("Family type id."),
+            typeName: z
+              .string()
+              .optional()
+              .describe("Type name; used if typeId is omitted."),
             locationPoint: z
               .object({
                 x: z.number().describe("X, mm."),

@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 
 namespace RevitMCPCommandSet.Models.Common;
 
@@ -23,6 +23,12 @@ public class SurfaceElement
     /// </summary>
     [JsonProperty("typeId")]
     public int TypeId { get; set; } = -1;
+
+    /// <summary>
+    ///     Type name; used when TypeId is absent.
+    /// </summary>
+    [JsonProperty("typeName")]
+    public string TypeName { get; set; }
 
     /// <summary>
     ///     壳形轮廓边界

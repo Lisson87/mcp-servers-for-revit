@@ -18,6 +18,10 @@ export function registerCreateLineBasedElementTool(server: McpServer) {
               .number()
               .optional()
               .describe("Family type id."),
+            typeName: z
+              .string()
+              .optional()
+              .describe("Type name; used if typeId is omitted."),
             locationLine: z
               .object({
                 p0: z.object({

@@ -96,6 +96,44 @@ namespace RevitMCPCommandSet.Services
                     }
                     if (builtInCategory == BuiltInCategory.INVALID)
                         continue;
+
+                    if (!string.IsNullOrWhiteSpace(data.TypeName))
+                    {
+                        switch (builtInCategory)
+                        {
+                            case BuiltInCategory.OST_Walls:
+                                if (wallType == null)
+                                {
+                                    wallType = new FilteredElementCollector(doc)
+                                        .OfClass(typeof(WallType))
+                                        .Cast<WallType>()
+                                        .FirstOrDefault(t => string.Equals(t.Name, data.TypeName, StringComparison.OrdinalIgnoreCase));
+                                }
+                                break;
+                            case BuiltInCategory.OST_DuctCurves:
+                                if (ductType == null)
+                                {
+                                    ductType = new FilteredElementCollector(doc)
+                                        .OfClass(typeof(DuctType))
+                                        .Cast<DuctType>()
+                                        .FirstOrDefault(t => string.Equals(t.Name, data.TypeName, StringComparison.OrdinalIgnoreCase));
+                                }
+                                break;
+                            default:
+                                if (symbol == null)
+                                {
+                                    symbol = new FilteredElementCollector(doc)
+                                        .OfClass(typeof(FamilySymbol))
+                                        .OfCategory(builtInCategory)
+                                        .Cast<FamilySymbol>()
+                                        .FirstOrDefault(fs =>
+                                            string.Equals(fs.Name, data.TypeName, StringComparison.OrdinalIgnoreCase) ||
+                                            string.Equals($"{fs.FamilyName}:{fs.Name}", data.TypeName, StringComparison.OrdinalIgnoreCase));
+                                }
+                                break;
+                        }
+                    }
+
                     switch (builtInCategory)
                     {
                         case BuiltInCategory.OST_Walls:
