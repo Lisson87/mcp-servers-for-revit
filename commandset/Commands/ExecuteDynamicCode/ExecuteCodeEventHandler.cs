@@ -5,6 +5,7 @@ using Autodesk.Revit.UI;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using RevitMCPSDK.API.Interfaces;
 
 namespace RevitMCPCommandSet.Commands.ExecuteDynamicCode
@@ -16,6 +17,17 @@ namespace RevitMCPCommandSet.Commands.ExecuteDynamicCode
     {
         public const string TransactionModeAuto = "auto";
         public const string TransactionModeNone = "none";
+
+        // Результат возвращается как объект: двойное кодирование (JSON-строка
+        // внутри JSON) удваивало экранирование и раздувало ответ.
+        private const int MaxResultChars = 2_000_000;
+
+        private static readonly JsonSerializer ResultSerializer = JsonSerializer.Create(new JsonSerializerSettings
+        {
+            ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
+            NullValueHandling = NullValueHandling.Ignore,
+            MaxDepth = 64,
+        });
 
         // 代码执行参数
         private string _generatedCode;
@@ -79,7 +91,7 @@ namespace RevitMCPCommandSet.Commands.ExecuteDynamicCode
                 }
 
                 ResultInfo.Success = true;
-                ResultInfo.Result = JsonConvert.SerializeObject(result);
+                ResultInfo.Result = ToSerializableResult(result);
             }
             catch (Exception ex)
             {
@@ -91,6 +103,66 @@ namespace RevitMCPCommandSet.Commands.ExecuteDynamicCode
                 TaskCompleted = true;
                 _resetEvent.Set();
             }
+        }
+
+        private static object ToSerializableResult(object result)
+        {
+            if (result == null)
+            {
+                return null;
+            }
+
+            if (result is JToken token)
+            {
+                return token;
+            }
+
+            // Код часто возвращает уже сериализованную строку — разворачиваем её,
+            // чтобы ответ не содержал JSON внутри JSON.
+            if (result is string text)
+            {
+                string trimmed = text.TrimStart();
+                if (trimmed.Length > 1 && (trimmed[0] == '{' || trimmed[0] == '['))
+                {
+                    try
+                    {
+                        return JToken.Parse(text);
+                    }
+                    catch (JsonException)
+                    {
+                        return text;
+                    }
+                }
+                return text;
+            }
+
+            if (result is IConvertible)
+            {
+                return result;
+            }
+
+            JToken serialized;
+            try
+            {
+                serialized = JToken.FromObject(result, ResultSerializer);
+            }
+            catch (Exception)
+            {
+                return result.ToString();
+            }
+
+            string compact = serialized.ToString(Formatting.None);
+            if (compact.Length > MaxResultChars)
+            {
+                return new JObject
+                {
+                    ["truncated"] = true,
+                    ["chars"] = compact.Length,
+                    ["hint"] = "return fewer fields or use summary output",
+                };
+            }
+
+            return serialized;
         }
 
         private object CompileAndExecuteCode(string code, Document doc, object[] parameters)
@@ -167,8 +239,8 @@ namespace AIGeneratedCode
         [JsonProperty("success")]
         public bool Success { get; set; }
 
-        [JsonProperty("result")]
-        public string Result { get; set; }
+        [JsonProperty("result", NullValueHandling = NullValueHandling.Ignore)]
+        public object Result { get; set; }
 
         [JsonProperty("errorMessage")]
         public string ErrorMessage { get; set; } = string.Empty;

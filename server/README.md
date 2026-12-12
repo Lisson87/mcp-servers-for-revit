@@ -34,6 +34,8 @@ Restart Claude Desktop. When you see the hammer icon, the MCP server is connecte
 
 ## Supported Tools
 
+Tool registration is limited by `REVIT_MCP_PROFILE`: `read` (9 tools), `core` (14, default), `draw` (20) or `full` (28). The table below lists the full set. An explicit comma-separated list is also accepted.
+
 | Tool | Description |
 | ---- | ----------- |
 | `get_current_view_info` | Get current active view info |

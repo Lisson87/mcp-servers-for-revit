@@ -1,58 +1,57 @@
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { withRevitConnection } from "../utils/ConnectionManager.js";
+import { json } from "../utils/format.js";
 
 export function registerCreateRoomTool(server: McpServer) {
   server.tool(
     "create_room",
-    "Create and place rooms in Revit at specified locations. Rooms are placed within enclosed wall boundaries and can be named and numbered. The location point should be inside an enclosed area bounded by walls. All coordinates are in millimeters (mm).",
+    "Place rooms at points inside closed wall loops, mm.",
     {
       data: z
         .array(
           z.object({
             name: z
               .string()
-              .describe("Room name (e.g., 'Server Room', 'Kitchen', 'Office')"),
+              .describe("Room name."),
             number: z
               .string()
               .optional()
-              .describe("Room number (e.g., '101', 'A-01')"),
+              .describe("Room number."),
             location: z
               .object({
-                x: z.number().describe("X coordinate in mm (should be inside enclosed walls)"),
-                y: z.number().describe("Y coordinate in mm (should be inside enclosed walls)"),
-                z: z.number().describe("Z coordinate in mm (typically 0 or level elevation)"),
+                x: z.number().describe("X, mm."),
+                y: z.number().describe("Y, mm."),
+                z: z.number().describe("Z, mm."),
               })
-              .describe(
-                "The location point where the room will be placed - must be inside an enclosed area"
-              ),
+              .describe("Point inside a closed room."),
             levelId: z
               .number()
               .optional()
-              .describe("Revit Level ElementId. If not provided, uses the nearest level to the Z coordinate"),
+              .describe("Level id; nearest by Z if omitted."),
             upperLimitId: z
               .number()
               .optional()
-              .describe("Upper limit Level ElementId for room height"),
+              .describe("Upper level id."),
             limitOffset: z
               .number()
               .optional()
-              .describe("Offset from upper limit in mm"),
+              .describe("Offset from upper limit, mm."),
             baseOffset: z
               .number()
               .optional()
-              .describe("Offset from base level in mm"),
+              .describe("Offset from base level, mm."),
             department: z
               .string()
               .optional()
-              .describe("Department the room belongs to"),
+              .describe("Department."),
             comments: z
               .string()
               .optional()
-              .describe("Additional comments for the room"),
+              .describe("Comments."),
           })
         )
-        .describe("Array of rooms to create"),
+        .describe("Rooms to create."),
     },
     async (args, extra) => {
       const params = args;
@@ -66,7 +65,7 @@ export function registerCreateRoomTool(server: McpServer) {
           content: [
             {
               type: "text",
-              text: JSON.stringify(response, null, 2),
+              text: json(response),
             },
           ],
         };

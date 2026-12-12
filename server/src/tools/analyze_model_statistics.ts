@@ -1,17 +1,19 @@
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { withRevitConnection } from "../utils/ConnectionManager.js";
+import { json, detailSchema } from "../utils/format.js";
 
 export function registerAnalyzeModelStatisticsTool(server: McpServer) {
   server.tool(
     "analyze_model_statistics",
-    "Analyze model complexity with element counts. Returns detailed statistics about the Revit model including total element counts, total types, total families, views, sheets, counts by category (with type/family breakdown), and level-by-level element distribution. Useful for model auditing, performance analysis, and understanding model composition.",
+    "Element counts by category, type, family and level.",
     {
       includeDetailedTypes: z
         .boolean()
         .optional()
         .default(true)
-        .describe("Whether to include detailed breakdown by family and type within each category. Defaults to true."),
+        .describe("Include type/family breakdown."),
+      detail: detailSchema,
     },
     async (args, extra) => {
       const params = {
@@ -27,7 +29,7 @@ export function registerAnalyzeModelStatisticsTool(server: McpServer) {
           content: [
             {
               type: "text",
-              text: JSON.stringify(response, null, 2),
+              text: json(response, args.detail),
             },
           ],
         };

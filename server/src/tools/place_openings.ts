@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { withRevitConnection } from "../utils/ConnectionManager.js";
+import { json } from "../utils/format.js";
 
 /**
  * Batch doors/windows placement with explicit host wall and automatic
@@ -19,22 +20,22 @@ import { withRevitConnection } from "../utils/ConnectionManager.js";
 export function registerPlaceOpeningsTool(server: McpServer) {
   server.tool(
     "place_openings",
-    "Batch-place doors/windows into an explicit host wall. Each item: kind (door|window), wallId, point x/y in mm near the wall (projected onto it), width, height in mm; sill in mm for windows (default 800). A family type with matching size is reused or created by duplication. Returns per-item success with element id and actual type name.",
+    "Batch doors/windows in a host wall; size type reused or created.",
     {
       data: z
         .array(
           z.object({
             kind: z.enum(["door", "window"]),
-            wallId: z.number().describe("ElementId of the host wall"),
-            x: z.number().describe("Point X in mm (projected onto the host wall)"),
-            y: z.number().describe("Point Y in mm (projected onto the host wall)"),
-            width: z.number().describe("Opening width in mm"),
-            height: z.number().describe("Opening height in mm"),
-            sill: z.number().optional().describe("Sill height in mm for windows (default 800; ignored for doors)"),
-            flipFacing: z.boolean().optional().describe("Flip facing orientation (default false)"),
+            wallId: z.number().describe("Host wall id."),
+            x: z.number().describe("X, mm; projected onto the wall."),
+            y: z.number().describe("Y, mm; projected onto the wall."),
+            width: z.number().describe("Width, mm."),
+            height: z.number().describe("Height, mm."),
+            sill: z.number().optional().describe("Sill height, mm (windows)."),
+            flipFacing: z.boolean().optional().describe("Flip facing."),
           })
         )
-        .describe("Array of openings to place"),
+        .describe("Openings to place."),
     },
     async (args, extra) => {
       const items = args.data;
@@ -107,7 +108,7 @@ export function registerPlaceOpeningsTool(server: McpServer) {
         });
 
         return {
-          content: [{ type: "text", text: JSON.stringify(response, null, 2) }],
+          content: [{ type: "text", text: json(response) }],
         };
       } catch (error) {
         return {

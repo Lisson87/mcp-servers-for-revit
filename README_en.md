@@ -111,6 +111,21 @@ The token is created when the plugin initializes. Delete the file to rotate the 
 
 `send_code_to_revit` compiles and executes arbitrary C# inside the Revit process. Keep it disabled unless the connected client is trusted.
 
+### Tool profiles
+
+Tool definitions are sent to the model on every request, so the set can be limited with the `REVIT_MCP_PROFILE` environment variable:
+
+| Profile | Tools | Purpose |
+| ------- | ----- | ------- |
+| `read` | 9 | read-only audit |
+| `core` (default) | 14 | everyday drafting |
+| `draw` | 20 | `core` + grids, dimensions, framing, tags |
+| `full` | 28 | every tool |
+
+An explicit list is also accepted: `REVIT_MCP_PROFILE=core,analyze_model_statistics` — profiles and individual names are merged. An unknown value falls back to `core` with a warning on stderr.
+
+Set the variable in the MCP client configuration, in the local server `environment` block, or in the Windows user environment.
+
 ![Claude Desktop connection](./assets/claude.png)
 
 ## Revit Plugin Setup
@@ -131,6 +146,8 @@ If using a release ZIP, the command set is pre-installed inside the plugin. For 
 4. Copy `command.json` (from repo root) into `Commands/RevitMCPCommandSet/`
 
 ## Supported Tools
+
+Tools outside the active profile are not registered and are invisible to the client.
 
 | Tool | Description |
 | ---- | ----------- |

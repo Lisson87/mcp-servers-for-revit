@@ -1,15 +1,16 @@
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { withRevitConnection } from "../utils/ConnectionManager.js";
+import { json } from "../utils/format.js";
 
 export function registerDeleteElementTool(server: McpServer) {
   server.tool(
     "delete_element",
-    "Delete one or more elements from the Revit model by their element IDs.",
+    "Delete elements by ids.",
     {
       elementIds: z
         .array(z.string())
-        .describe("The IDs of the elements to delete"),
+        .describe("Element ids."),
     },
     async (args, extra) => {
       const params = {
@@ -25,7 +26,7 @@ export function registerDeleteElementTool(server: McpServer) {
           content: [
             {
               type: "text",
-              text: JSON.stringify(response, null, 2),
+              text: json(response),
             },
           ],
         };

@@ -1,22 +1,24 @@
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { withRevitConnection } from "../utils/ConnectionManager.js";
+import { json, detailSchema } from "../utils/format.js";
 
 export function registerExportRoomDataTool(server: McpServer) {
   server.tool(
     "export_room_data",
-    "Export all room data from the current Revit project. Returns detailed information about each room including name, number, level, area, volume, perimeter, department, and more. Useful for generating room schedules, space analysis, and facility management data.",
+    "Rooms with number, name, level, area, volume and perimeter.",
     {
       includeUnplacedRooms: z
         .boolean()
         .optional()
         .default(false)
-        .describe("Whether to include unplaced rooms (rooms not yet placed in the model). Defaults to false."),
+        .describe("Include unplaced rooms."),
       includeNotEnclosedRooms: z
         .boolean()
         .optional()
         .default(false)
-        .describe("Whether to include rooms that are not fully enclosed. Defaults to false."),
+        .describe("Include rooms not fully enclosed."),
+      detail: detailSchema,
     },
     async (args, extra) => {
       const params = {
@@ -33,7 +35,7 @@ export function registerExportRoomDataTool(server: McpServer) {
           content: [
             {
               type: "text",
-              text: JSON.stringify(response, null, 2),
+              text: json(response, args.detail),
             },
           ],
         };

@@ -1,5 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { withRevitConnection } from "../utils/ConnectionManager.js";
+import { json, detailSchema } from "../utils/format.js";
 
 /**
  * One-call model survey: levels, wall types with real widths, door/window
@@ -10,8 +11,8 @@ import { withRevitConnection } from "../utils/ConnectionManager.js";
 export function registerModelSurveyTool(server: McpServer) {
   server.tool(
     "model_survey",
-    "Read model structure in one call: levels (name + elevation), wall types (name + real width), floor/roof types, door and window family symbols (name + width/height parameters) with placed-instance counts, and total counts per category.",
-    {},
+    "Levels, wall/floor/roof types, door/window symbols with sizes and counts.",
+    { detail: detailSchema },
     async (args, extra) => {
       const code = [
         "var doc = document;",
@@ -54,7 +55,7 @@ export function registerModelSurveyTool(server: McpServer) {
         });
 
         return {
-          content: [{ type: "text", text: JSON.stringify(response, null, 2) }],
+          content: [{ type: "text", text: json(response, args.detail) }],
         };
       } catch (error) {
         return {

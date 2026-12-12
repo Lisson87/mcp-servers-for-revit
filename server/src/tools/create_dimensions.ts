@@ -1,69 +1,60 @@
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { withRevitConnection } from "../utils/ConnectionManager.js";
+import { json } from "../utils/format.js";
 
 export function registerCreateDimensionsTool(server: McpServer) {
   server.tool(
     "create_dimensions",
-    "Create dimension annotations in the current Revit view. Supports dimensioning between elements (walls, doors, windows) by element IDs, or between two points with automatic reference detection. All coordinates are in millimeters (mm).",
+    "Create dimensions between elements or points in the active view.",
     {
       dimensions: z
         .array(
           z.object({
             startPoint: z
               .object({
-                x: z.number().describe("X coordinate in mm"),
-                y: z.number().describe("Y coordinate in mm"),
-                z: z.number().describe("Z coordinate in mm"),
+                x: z.number().describe("Start X, mm."),
+                y: z.number().describe("Start Y, mm."),
+                z: z.number().describe("Start Z, mm."),
               })
-              .describe("Start point of the dimension line (mm)"),
+              .describe("Start point, mm."),
             endPoint: z
               .object({
-                x: z.number().describe("X coordinate in mm"),
-                y: z.number().describe("Y coordinate in mm"),
-                z: z.number().describe("Z coordinate in mm"),
+                x: z.number().describe("End X, mm."),
+                y: z.number().describe("End Y, mm."),
+                z: z.number().describe("End Z, mm."),
               })
-              .describe("End point of the dimension line (mm)"),
+              .describe("End point, mm."),
             linePoint: z
               .object({
-                x: z.number().describe("X coordinate in mm"),
-                y: z.number().describe("Y coordinate in mm"),
-                z: z.number().describe("Z coordinate in mm"),
+                x: z.number().describe("Line X, mm."),
+                y: z.number().describe("Line Y, mm."),
+                z: z.number().describe("Line Z, mm."),
               })
               .optional()
-              .describe(
-                "Location of the dimension line itself (mm). If not provided, defaults to midpoint offset by 1 foot"
-              ),
+              .describe("Dimension line location, mm."),
             elementIds: z
               .array(z.number())
               .optional()
-              .describe(
-                "Element IDs to dimension between. If provided, references are extracted from these elements. If empty, references are auto-detected at start/end points"
-              ),
+              .describe("Element ids to dimension between."),
             dimensionType: z
               .string()
               .optional()
               .default("Linear")
-              .describe(
-                "Dimension type (default: 'Linear')"
-              ),
+              .describe("Dimension type, default Linear."),
             dimensionStyleId: z
               .number()
               .optional()
               .default(-1)
-              .describe(
-                "Element ID of the dimension style to apply. -1 for default style"
-              ),
+              .describe("Dimension style id; -1 default."),
             viewId: z
               .number()
               .optional()
               .default(-1)
-              .describe(
-                "Element ID of the view to create the dimension in. -1 for active view"
-              ),
+              .describe("View id; -1 active view."),
           })
         )
-        .describe("Array of dimensions to create"),
+        .describe("Dimensions to create."),
     },
     async (args, extra) => {
       const params = {
@@ -79,7 +70,7 @@ export function registerCreateDimensionsTool(server: McpServer) {
           content: [
             {
               type: "text",
-              text: JSON.stringify(response, null, 2),
+              text: json(response),
             },
           ],
         };

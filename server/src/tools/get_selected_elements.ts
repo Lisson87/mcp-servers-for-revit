@@ -1,16 +1,17 @@
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { withRevitConnection } from "../utils/ConnectionManager.js";
+import { json } from "../utils/format.js";
 
 export function registerGetSelectedElementsTool(server: McpServer) {
   server.tool(
     "get_selected_elements",
-    "Get elements currently selected in Revit. You can limit the number of returned elements.",
+    "Elements selected in Revit.",
     {
       limit: z
         .number()
         .optional()
-        .describe("Maximum number of elements to return"),
+        .describe("Max elements."),
     },
     async (args, extra) => {
       const params = {
@@ -26,7 +27,7 @@ export function registerGetSelectedElementsTool(server: McpServer) {
           content: [
             {
               type: "text",
-              text: JSON.stringify(response, null, 2),
+              text: json(response),
             },
           ],
         };

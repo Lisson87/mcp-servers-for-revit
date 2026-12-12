@@ -1,74 +1,75 @@
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { withRevitConnection } from "../utils/ConnectionManager.js";
+import { json } from "../utils/format.js";
 
 export function registerCreateGridTool(server: McpServer) {
   server.tool(
     "create_grid",
-    "Create a grid system in Revit with smart spacing generation. Supports both X-axis (vertical) and Y-axis (horizontal) grids with customizable naming styles (alphabetic A,B,C or numeric 1,2,3). All units are in millimeters (mm).",
+    "Create a grid with spacing and alphabetic or numeric labels, mm.",
     {
       xCount: z
         .number()
         .int()
         .positive()
-        .describe("Number of grid lines along X-axis (vertical grids)"),
+        .describe("X grid count."),
       xSpacing: z
         .number()
         .positive()
-        .describe("Spacing between X-axis grid lines in millimeters"),
+        .describe("X spacing, mm."),
       xStartLabel: z
         .string()
         .default("A")
-        .describe("Starting label for X-axis grids (e.g., 'A' or '1')"),
+        .describe("First X label."),
       xNamingStyle: z
         .enum(["alphabetic", "numeric"])
         .default("alphabetic")
-        .describe("Naming style for X-axis: 'alphabetic' (A,B,C...) or 'numeric' (1,2,3...)"),
+        .describe("alphabetic or numeric."),
       yCount: z
         .number()
         .int()
         .positive()
-        .describe("Number of grid lines along Y-axis (horizontal grids)"),
+        .describe("Y grid count."),
       ySpacing: z
         .number()
         .positive()
-        .describe("Spacing between Y-axis grid lines in millimeters"),
+        .describe("Y spacing, mm."),
       yStartLabel: z
         .string()
         .default("1")
-        .describe("Starting label for Y-axis grids (e.g., '1' or 'A')"),
+        .describe("First Y label."),
       yNamingStyle: z
         .enum(["alphabetic", "numeric"])
         .default("numeric")
-        .describe("Naming style for Y-axis: 'alphabetic' (A,B,C...) or 'numeric' (1,2,3...)"),
+        .describe("alphabetic or numeric."),
       xExtentMin: z
         .number()
         .default(0)
-        .describe("Minimum extent along X-axis in mm (where Y-axis grids start)"),
+        .describe("Min X extent, mm."),
       xExtentMax: z
         .number()
         .default(50000)
-        .describe("Maximum extent along X-axis in mm (where Y-axis grids end)"),
+        .describe("Max X extent, mm."),
       yExtentMin: z
         .number()
         .default(0)
-        .describe("Minimum extent along Y-axis in mm (where X-axis grids start)"),
+        .describe("Min Y extent, mm."),
       yExtentMax: z
         .number()
         .default(50000)
-        .describe("Maximum extent along Y-axis in mm (where X-axis grids end)"),
+        .describe("Max Y extent, mm."),
       elevation: z
         .number()
         .default(0)
-        .describe("Elevation for grid lines in mm (Z-coordinate)"),
+        .describe("Grid elevation, mm."),
       xStartPosition: z
         .number()
         .default(0)
-        .describe("Starting position for first X-axis grid in mm"),
+        .describe("First X grid position, mm."),
       yStartPosition: z
         .number()
         .default(0)
-        .describe("Starting position for first Y-axis grid in mm"),
+        .describe("First Y grid position, mm."),
     },
     async (args, extra) => {
       const params = {
@@ -98,7 +99,7 @@ export function registerCreateGridTool(server: McpServer) {
           content: [
             {
               type: "text",
-              text: JSON.stringify(response, null, 2),
+              text: json(response),
             },
           ],
         };

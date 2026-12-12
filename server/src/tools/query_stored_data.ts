@@ -1,5 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { json } from "../utils/format.js";
 import {
   getAllProjects,
   getProjectById,
@@ -12,7 +13,7 @@ import {
 export function registerQueryStoredDataTool(server: McpServer) {
   server.tool(
     "query_stored_data",
-    "Query stored Revit project and room data from the local database. Supports various query types: get all projects, get project by ID/name, get rooms by project, get all rooms, or get database statistics.",
+    "Read stored project and room data.",
     {
       query_type: z.enum([
         "all_projects",
@@ -22,9 +23,9 @@ export function registerQueryStoredDataTool(server: McpServer) {
         "rooms_by_project_name",
         "all_rooms",
         "stats"
-      ]).describe("Type of query to perform"),
-      project_id: z.number().optional().describe("Project ID (required for 'project_by_id' and 'rooms_by_project_id')"),
-      project_name: z.string().optional().describe("Project name (required for 'project_by_name' and 'rooms_by_project_name')")
+      ]).describe("Query type."),
+      project_id: z.number().optional().describe("Project id."),
+      project_name: z.string().optional().describe("Project name.")
     },
     async (args: any) => {
       try {
@@ -45,10 +46,10 @@ export function registerQueryStoredDataTool(server: McpServer) {
                 content: [
                   {
                     type: "text",
-                    text: JSON.stringify({
+                    text: json({
                       success: false,
                       error: `Project with ID ${args.project_id} not found`
-                    }, null, 2)
+                    })
                   }
                 ]
               };
@@ -65,10 +66,10 @@ export function registerQueryStoredDataTool(server: McpServer) {
                 content: [
                   {
                     type: "text",
-                    text: JSON.stringify({
+                    text: json({
                       success: false,
                       error: `Project "${args.project_name}" not found`
-                    }, null, 2)
+                    })
                   }
                 ]
               };
@@ -92,10 +93,10 @@ export function registerQueryStoredDataTool(server: McpServer) {
                 content: [
                   {
                     type: "text",
-                    text: JSON.stringify({
+                    text: json({
                       success: false,
                       error: `Project "${args.project_name}" not found`
-                    }, null, 2)
+                    })
                   }
                 ]
               };
@@ -119,11 +120,11 @@ export function registerQueryStoredDataTool(server: McpServer) {
           content: [
             {
               type: "text",
-              text: JSON.stringify({
+              text: json({
                 success: true,
                 query_type: args.query_type,
                 data: result
-              }, null, 2)
+              })
             }
           ]
         };
@@ -132,10 +133,10 @@ export function registerQueryStoredDataTool(server: McpServer) {
           content: [
             {
               type: "text",
-              text: JSON.stringify({
+              text: json({
                 success: false,
                 error: error.message
-              }, null, 2)
+              })
             }
           ],
           isError: true

@@ -1,49 +1,48 @@
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { withRevitConnection } from "../utils/ConnectionManager.js";
+import { json } from "../utils/format.js";
 
 export function registerCreateLineBasedElementTool(server: McpServer) {
   server.tool(
     "create_line_based_element",
-    "Create one or more line-based elements in Revit such as walls, beams, or pipes. Supports batch creation with detailed parameters including family type ID, start and end points, thickness, height, and level information. All units are in millimeters (mm).",
+    "Batch create walls, beams or pipes along lines, mm.",
     {
       data: z
         .array(
           z.object({
             category: z
               .string()
-              .describe("Revit built-in category (e.g., OST_Walls, OST_StructuralFraming, OST_DuctCurves)"),
+              .describe("BuiltInCategory, e.g. OST_Walls."),
             typeId: z
               .number()
               .optional()
-              .describe("The ID of the family type to create."),
+              .describe("Family type id."),
             locationLine: z
               .object({
                 p0: z.object({
-                  x: z.number().describe("X coordinate of start point"),
-                  y: z.number().describe("Y coordinate of start point"),
-                  z: z.number().describe("Z coordinate of start point"),
+                  x: z.number().describe("Start X, mm."),
+                  y: z.number().describe("Start Y, mm."),
+                  z: z.number().describe("Start Z, mm."),
                 }),
                 p1: z.object({
-                  x: z.number().describe("X coordinate of end point"),
-                  y: z.number().describe("Y coordinate of end point"),
-                  z: z.number().describe("Z coordinate of end point"),
+                  x: z.number().describe("End X, mm."),
+                  y: z.number().describe("End Y, mm."),
+                  z: z.number().describe("End Z, mm."),
                 }),
               })
-              .describe("The line defining the element's location"),
+              .describe("Location line."),
             thickness: z
               .number()
-              .describe(
-                "Thickness/width of the element (e.g., wall thickness)"
-              ),
+              .describe("Thickness, mm."),
             height: z
               .number()
-              .describe("Height of the element (e.g., wall height)"),
-            baseLevel: z.number().describe("Base level height"),
-            baseOffset: z.number().describe("Offset from the base level"),
+              .describe("Height, mm."),
+            baseLevel: z.number().describe("Base level elevation, mm."),
+            baseOffset: z.number().describe("Offset from base level, mm."),
           })
         )
-        .describe("Array of line-based elements to create"),
+        .describe("Elements to create."),
     },
     async (args, extra) => {
       const params = args;
@@ -60,7 +59,7 @@ export function registerCreateLineBasedElementTool(server: McpServer) {
           content: [
             {
               type: "text",
-              text: JSON.stringify(response, null, 2),
+              text: json(response),
             },
           ],
         };

@@ -4,20 +4,20 @@ import { withRevitConnection } from "../utils/ConnectionManager.js";
 
 export function registerColorElementsTool(server: McpServer) {
   server.tool(
-      "color_elements",
-      "Color elements in the current view based on a category and parameter value. Each unique parameter value gets assigned a distinct color.",
+    "color_elements",
+    "Color elements by parameter value.",
       {
         categoryName: z
             .string()
-            .describe("The name of the Revit category to color (e.g., 'Walls', 'Doors', 'Rooms')"),
+            .describe("Category, e.g. Walls."),
         parameterName: z
             .string()
-            .describe("The name of the parameter to use for grouping and coloring elements"),
+            .describe("Parameter to group by."),
         useGradient: z
             .boolean()
             .optional()
             .default(false)
-            .describe("Whether to use a gradient color scheme instead of random colors"),
+            .describe("Use gradient colors."),
         customColors: z
             .array(
                 z.object({
@@ -27,7 +27,7 @@ export function registerColorElementsTool(server: McpServer) {
                 })
             )
             .optional()
-            .describe("Optional array of custom RGB colors to use for specific parameter values"),
+            .describe("Custom RGB per value."),
       },
       async (args, extra) => {
         const params = args;

@@ -1,26 +1,26 @@
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { withRevitConnection } from "../utils/ConnectionManager.js";
+import { json, detailSchema } from "../utils/format.js";
 
 export function registerGetAvailableFamilyTypesTool(server: McpServer) {
   server.tool(
     "get_available_family_types",
-    "Get available family types in the current Revit project. You can filter by category and family name, and limit the number of returned types.",
+    "Family types by category and family name.",
     {
       categoryList: z
         .array(z.string())
         .optional()
-        .describe(
-          "List of Revit category names to filter by (e.g., 'OST_Walls', 'OST_Doors', 'OST_Furniture')"
-        ),
+        .describe("Categories, e.g. OST_Walls."),
       familyNameFilter: z
         .string()
         .optional()
-        .describe("Filter family types by family name (partial match)"),
+        .describe("Partial family name."),
       limit: z
         .number()
         .optional()
-        .describe("Maximum number of family types to return"),
+        .describe("Max types."),
+      detail: detailSchema,
     },
     async (args, extra) => {
       const params = {
@@ -41,7 +41,7 @@ export function registerGetAvailableFamilyTypesTool(server: McpServer) {
           content: [
             {
               type: "text",
-              text: JSON.stringify(response, null, 2),
+              text: json(response, args.detail),
             },
           ],
         };

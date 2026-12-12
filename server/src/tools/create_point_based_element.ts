@@ -1,40 +1,39 @@
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { withRevitConnection } from "../utils/ConnectionManager.js";
+import { json } from "../utils/format.js";
 
 export function registerCreatePointBasedElementTool(server: McpServer) {
   server.tool(
     "create_point_based_element",
-    "Create one or more point-based elements in Revit such as doors, windows, or furniture. Supports batch creation with detailed parameters including family type ID, position, dimensions, and level information. All units are in millimeters (mm).",
+    "Batch create point-hosted elements: doors, windows, furniture, mm.",
     {
       data: z
         .array(
           z.object({
             name: z
               .string()
-              .describe("Description of the element (e.g., door, window)"),
+              .describe("Element description."),
             typeId: z
               .number()
               .optional()
-              .describe("The ID of the family type to create."),
+              .describe("Family type id."),
             locationPoint: z
               .object({
-                x: z.number().describe("X coordinate"),
-                y: z.number().describe("Y coordinate"),
-                z: z.number().describe("Z coordinate"),
+                x: z.number().describe("X, mm."),
+                y: z.number().describe("Y, mm."),
+                z: z.number().describe("Z, mm."),
               })
-              .describe(
-                "The position coordinates where the element will be placed"
-              ),
-            width: z.number().describe("Width of the element in mm"),
-            depth: z.number().optional().describe("Depth of the element in mm"),
-            height: z.number().describe("Height of the element in mm"),
-            baseLevel: z.number().describe("Base level height"),
-            baseOffset: z.number().describe("Offset from the base level"),
+              .describe("Placement point."),
+            width: z.number().describe("Width, mm."),
+            depth: z.number().optional().describe("Depth, mm."),
+            height: z.number().describe("Height, mm."),
+            baseLevel: z.number().describe("Base level elevation, mm."),
+            baseOffset: z.number().describe("Offset from base level, mm."),
             rotation: z
               .number()
               .optional()
-              .describe("Rotation angle in degrees (0-360)"),
+              .describe("Rotation, degrees."),
             hostWallId: z
               .number()
               .optional()
@@ -52,7 +51,7 @@ export function registerCreatePointBasedElementTool(server: McpServer) {
               ),
           })
         )
-        .describe("Array of point-based elements to create"),
+        .describe("Elements to create."),
     },
     async (args, extra) => {
       const params = args;
@@ -69,7 +68,7 @@ export function registerCreatePointBasedElementTool(server: McpServer) {
           content: [
             {
               type: "text",
-              text: JSON.stringify(response, null, 2),
+              text: json(response),
             },
           ],
         };

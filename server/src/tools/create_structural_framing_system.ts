@@ -1,69 +1,56 @@
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { withRevitConnection } from "../utils/ConnectionManager.js";
+import { json } from "../utils/format.js";
 
 export function registerCreateStructuralFramingSystemTool(server: McpServer) {
   server.tool(
     "create_structural_framing_system",
-    "Create a structural beam framing system in Revit. Generates beams within a rectangular boundary at fixed spacing intervals. The system uses Revit's BeamSystem API to create properly connected beam layouts. All units are in millimeters (mm).",
+    "Beam system inside a rectangle with fixed spacing, mm.",
     {
       levelName: z
         .string()
-        .describe(
-          "Name of the level to place the beam system on (e.g., 'Level 1', 'Level 2'). If the level doesn't exist but follows 'Level N' pattern, it will be auto-created at 4000mm floor-to-floor height."
-        ),
+        .describe("Level name; Level N auto-created."),
       xMin: z
         .number()
-        .describe("Minimum X coordinate of the rectangular boundary in millimeters"),
+        .describe("Min X, mm."),
       xMax: z
         .number()
-        .describe("Maximum X coordinate of the rectangular boundary in millimeters"),
+        .describe("Max X, mm."),
       yMin: z
         .number()
-        .describe("Minimum Y coordinate of the rectangular boundary in millimeters"),
+        .describe("Min Y, mm."),
       yMax: z
         .number()
-        .describe("Maximum Y coordinate of the rectangular boundary in millimeters"),
+        .describe("Max Y, mm."),
       spacing: z
         .number()
         .positive()
-        .describe("Spacing between beams in millimeters"),
+        .describe("Beam spacing, mm."),
       directionEdge: z
         .enum(["bottom", "right", "top", "left"])
         .default("bottom")
-        .describe(
-          "Which edge defines the beam direction. Beams run perpendicular to this edge. 'bottom'/'top' = beams run in Y direction, 'left'/'right' = beams run in X direction."
-        ),
+        .describe("Direction edge: bottom, top, left or right."),
       layoutRule: z
         .enum(["fixed_distance"])
         .default("fixed_distance")
-        .describe(
-          "Layout rule type. Currently only 'fixed_distance' is supported."
-        ),
+        .describe("Layout rule; fixed_distance only."),
       justify: z
         .enum(["beginning", "center", "end", "directionline"])
         .default("center")
-        .describe(
-          "Beam justification within the layout. 'center' places beams symmetrically, 'beginning'/'end' align to boundary edges."
-        ),
+        .describe("Justification: center, beginning or end."),
       beamTypeName: z
         .string()
         .optional()
-        .describe(
-          "Name of the beam family type to use (e.g., 'W10x12', 'W-Wide Flange'). If not provided, the first available structural framing type will be used."
-        ),
+        .describe("Beam type name."),
       elevation: z
         .number()
         .default(0)
-        .describe(
-          "Elevation offset from the level in millimeters. Use this to adjust the vertical position of the beam system."
-        ),
+        .describe("Elevation offset, mm."),
       is3d: z
         .boolean()
         .default(false)
-        .describe(
-          "Whether to create a 3D beam system. Set to true for sloped or non-planar systems."
-        ),
+        .describe("Create 3D beam system."),
     },
     async (args, extra) => {
       const params = {
@@ -93,7 +80,7 @@ export function registerCreateStructuralFramingSystemTool(server: McpServer) {
           content: [
             {
               type: "text",
-              text: JSON.stringify(response, null, 2),
+              text: json(response),
             },
           ],
         };

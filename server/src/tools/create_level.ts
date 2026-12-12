@@ -1,60 +1,61 @@
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { withRevitConnection } from "../utils/ConnectionManager.js";
+import { json } from "../utils/format.js";
 
 export function registerCreateLevelTool(server: McpServer) {
   server.tool(
     "create_level",
-    "Create one or more levels in Revit at specified elevations. Levels define horizontal planes in the building and are used to host floor plans, ceilings, and other level-based elements. All elevation units are in millimeters (mm).",
+    "Create levels by elevation in mm, optionally with plan views.",
     {
       data: z
         .array(
           z.object({
             name: z
               .string()
-              .describe("Name of the level (e.g., 'Level 2', 'Roof', 'Basement')"),
+              .describe("Level name."),
             elevation: z
               .number()
-              .describe("Elevation of the level in millimeters (mm) from project origin"),
+              .describe("Elevation, mm."),
             description: z
               .string()
               .optional()
-              .describe("Optional description of the level"),
+              .describe("Description."),
             isMainLevel: z
               .boolean()
               .default(true)
-              .describe("Whether this is a main level (default: true)"),
+              .describe("Main level, default true."),
             isBuildingStory: z
               .boolean()
               .default(true)
-              .describe("Whether this level represents a building story (default: true)"),
+              .describe("Building story, default true."),
             computationHeight: z
               .number()
               .optional()
-              .describe("Optional computation height in mm"),
+              .describe("Computation height, mm."),
             viewPlanOffset: z
               .number()
               .optional()
-              .describe("Optional view plan offset in mm"),
+              .describe("Floor plan offset, mm."),
             viewSectionOffset: z
               .number()
               .optional()
-              .describe("Optional view section offset in mm"),
+              .describe("Section view offset, mm."),
             viewElevationOffset: z
               .number()
               .optional()
-              .describe("Optional view elevation offset in mm"),
+              .describe("Elevation view offset, mm."),
             createFloorPlan: z
               .boolean()
               .default(true)
-              .describe("Whether to create a floor plan view for this level (default: true)"),
+              .describe("Create floor plan."),
             createCeilingPlan: z
               .boolean()
               .default(true)
-              .describe("Whether to create a ceiling plan view for this level (default: true)"),
+              .describe("Create ceiling plan."),
           })
         )
-        .describe("Array of levels to create"),
+        .describe("Levels to create."),
     },
     async (args, extra) => {
       const params = {
@@ -70,7 +71,7 @@ export function registerCreateLevelTool(server: McpServer) {
           content: [
             {
               type: "text",
-              text: JSON.stringify(response, null, 2),
+              text: json(response),
             },
           ],
         };

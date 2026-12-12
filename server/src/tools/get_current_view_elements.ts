@@ -1,32 +1,30 @@
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { withRevitConnection } from "../utils/ConnectionManager.js";
+import { json, detailSchema } from "../utils/format.js";
 
 export function registerGetCurrentViewElementsTool(server: McpServer) {
   server.tool(
     "get_current_view_elements",
-    "Get elements from the current active view in Revit. You can filter by model categories (like Walls, Floors) or annotation categories (like Dimensions, Text). Use includeHidden to show/hide invisible elements and limit to control the number of returned elements.",
+    "Elements of the active view, filtered by category.",
     {
       modelCategoryList: z
         .array(z.string())
         .optional()
-        .describe(
-          "List of Revit model category names (e.g., 'OST_Walls', 'OST_Doors', 'OST_Floors')"
-        ),
+        .describe("Model categories, e.g. OST_Walls."),
       annotationCategoryList: z
         .array(z.string())
         .optional()
-        .describe(
-          "List of Revit annotation category names (e.g., 'OST_Dimensions', 'OST_WallTags', 'OST_TextNotes')"
-        ),
+        .describe("Annotation categories, e.g. OST_Dimensions."),
       includeHidden: z
         .boolean()
         .optional()
-        .describe("Whether to include hidden elements in the results"),
+        .describe("Include hidden elements."),
       limit: z
         .number()
         .optional()
-        .describe("Maximum number of elements to return"),
+        .describe("Max elements, default 100."),
+      detail: detailSchema,
     },
     async (args, extra) => {
       const params = {
@@ -48,7 +46,7 @@ export function registerGetCurrentViewElementsTool(server: McpServer) {
           content: [
             {
               type: "text",
-              text: JSON.stringify(response, null, 2),
+              text: json(response, args.detail),
             },
           ],
         };

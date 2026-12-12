@@ -1,53 +1,54 @@
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { withRevitConnection } from "../utils/ConnectionManager.js";
+import { json } from "../utils/format.js";
 
 export function registerCreateSurfaceBasedElementTool(server: McpServer) {
   server.tool(
     "create_surface_based_element",
-    "Create one or more surface-based elements in Revit such as floors, ceilings, or roofs. IMPORTANT: always pass BOTH category and a valid typeId (get ids from model_survey); if typeId is omitted or invalid the plugin silently falls back to the first type of the category, producing wrong-type elements. All units are in millimeters (mm).",
+    "Create floors, ceilings or roofs from a boundary. Pass category and a valid typeId.",
     {
       data: z
         .array(
           z.object({
             name: z
               .string()
-              .describe("Description of the element (e.g., floor, ceiling)"),
+              .describe("Element description."),
             category: z
               .enum(["OST_Floors", "OST_Ceilings", "OST_Roofs"])
               .optional()
-              .describe("The Revit built-in category for the element. Use OST_Floors for floors, OST_Ceilings for ceilings, OST_Roofs for roofs. If not specified, will be determined from typeId."),
+              .describe("OST_Floors, OST_Ceilings or OST_Roofs."),
             typeId: z
               .number()
               .optional()
-              .describe("The ID of the family type to create."),
+              .describe("Family type id; required."),
             boundary: z
               .object({
                 outerLoop: z
                   .array(
                     z.object({
                       p0: z.object({
-                        x: z.number().describe("X coordinate of start point"),
-                        y: z.number().describe("Y coordinate of start point"),
-                        z: z.number().describe("Z coordinate of start point"),
+                        x: z.number().describe("Start X, mm."),
+                        y: z.number().describe("Start Y, mm."),
+                        z: z.number().describe("Start Z, mm."),
                       }),
                       p1: z.object({
-                        x: z.number().describe("X coordinate of end point"),
-                        y: z.number().describe("Y coordinate of end point"),
-                        z: z.number().describe("Z coordinate of end point"),
+                        x: z.number().describe("End X, mm."),
+                        y: z.number().describe("End Y, mm."),
+                        z: z.number().describe("End Z, mm."),
                       }),
                     })
                   )
                   .min(3)
-                  .describe("Array of line segments defining the boundary"),
+                  .describe("Boundary segments."),
               })
-              .describe("Boundary definition with outer loop"),
-            thickness: z.number().describe("Thickness of the element"),
-            baseLevel: z.number().describe("Base level height"),
-            baseOffset: z.number().describe("Offset from the base level"),
+              .describe("Outer loop."),
+            thickness: z.number().describe("Thickness, mm."),
+            baseLevel: z.number().describe("Base level elevation, mm."),
+            baseOffset: z.number().describe("Offset from base level, mm."),
           })
         )
-        .describe("Array of surface-based elements to create"),
+        .describe("Elements to create."),
     },
     async (args, extra) => {
       const params = args;
@@ -63,7 +64,7 @@ export function registerCreateSurfaceBasedElementTool(server: McpServer) {
           content: [
             {
               type: "text",
-              text: JSON.stringify(response, null, 2),
+              text: json(response),
             },
           ],
         };

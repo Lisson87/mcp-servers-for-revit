@@ -1,21 +1,22 @@
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { withRevitConnection } from "../utils/ConnectionManager.js";
+import { json } from "../utils/format.js";
 
 export function registerTagAllWallsTool(server: McpServer) {
   server.tool(
     "tag_all_walls",
-    "Create tags for all walls in the current active view. Tags will be placed at the middle point of each wall.",
+    "Tag all walls in the active view.",
     {
       useLeader: z
         .boolean()
         .optional()
         .default(false)
-        .describe("Whether to use a leader line when creating the tags"),
+        .describe("Leader line."),
       tagTypeId: z
         .string()
         .optional()
-        .describe("The ID of the specific wall tag family type to use. If not provided, the default wall tag type will be used"),
+        .describe("Tag type id."),
     },
     async (args, extra) => {
       const params = args;
@@ -28,7 +29,7 @@ export function registerTagAllWallsTool(server: McpServer) {
           content: [
             {
               type: "text",
-              text: JSON.stringify(response, null, 2),
+              text: json(response),
             },
           ],
         };
