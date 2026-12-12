@@ -77,6 +77,26 @@ export function initializeDatabase() {
     CREATE INDEX IF NOT EXISTS idx_rooms_project_id ON rooms(project_id);
     CREATE INDEX IF NOT EXISTS idx_rooms_room_number ON rooms(room_number);
   `);
+
+  // Model survey cache: one current digest per document plus snapshots that
+  // allow "what changed since <time>" questions.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS model_digests (
+      doc_key TEXT PRIMARY KEY,
+      title TEXT,
+      path TEXT,
+      file_mtime INTEGER NOT NULL DEFAULT 0,
+      captured_at INTEGER NOT NULL,
+      digest TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS model_digest_history (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      doc_key TEXT NOT NULL,
+      captured_at INTEGER NOT NULL,
+      digest TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_digest_history ON model_digest_history(doc_key, captured_at);
+  `);
 }
 
 // Initialize on module load
