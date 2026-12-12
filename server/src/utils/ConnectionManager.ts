@@ -1,19 +1,30 @@
 import { RevitClientConnection } from "./SocketClient.js";
 import { loadRevitConfig } from "./config.js";
 
-// Mutex to serialize all Revit connections - prevents race conditions
-// when multiple requests are made in parallel
+// All Revit calls are serialized: one socket, one command at a time.
 let connectionMutex: Promise<void> = Promise.resolve();
+let sharedClient: RevitClientConnection | null = null;
 
 /**
- * Connects to the Revit plugin, runs the operation and always closes the
- * connection. The plugin and the server share port and access token through
- * %APPDATA%\revit_mcp_plugin\config.json.
+ * Reuses the plugin connection across tool calls. The plugin authenticates a
+ * client once per socket, so reconnecting on every call wasted a handshake and
+ * produced "protocol violation" noise when sockets raced.
  */
+async function getClient(): Promise<RevitClientConnection> {
+  if (sharedClient && sharedClient.isConnected) {
+    return sharedClient;
+  }
+
+  const config = loadRevitConfig();
+  const client = new RevitClientConnection("127.0.0.1", config.port, config.token, config.timeoutMs);
+  await client.connect();
+  sharedClient = client;
+  return client;
+}
+
 export async function withRevitConnection<T>(
   operation: (client: RevitClientConnection) => Promise<T>
 ): Promise<T> {
-  // Wait for any pending connection to complete before starting a new one
   const previousMutex = connectionMutex;
   let releaseMutex: () => void;
   connectionMutex = new Promise<void>((resolve) => {
@@ -22,17 +33,20 @@ export async function withRevitConnection<T>(
   await previousMutex;
 
   try {
-    const config = loadRevitConfig();
-    const revitClient = new RevitClientConnection("127.0.0.1", config.port, config.token);
+    const client = await getClient();
 
     try {
-      await revitClient.connect();
-      return await operation(revitClient);
-    } finally {
-      revitClient.disconnect();
+      return await operation(client);
+    } catch (error) {
+      // Never reuse a socket after a failed command: drop it and reconnect on
+      // the next call.
+      client.disconnect();
+      if (sharedClient === client) {
+        sharedClient = null;
+      }
+      throw error;
     }
   } finally {
-    // Release the mutex so the next request can proceed
     releaseMutex!();
   }
 }

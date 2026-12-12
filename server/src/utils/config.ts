@@ -5,6 +5,7 @@ import path from "path";
 export interface RevitServerConfig {
   port: number;
   token: string;
+  timeoutMs: number;
 }
 
 /**
@@ -38,6 +39,9 @@ export function loadRevitConfig(): RevitServerConfig {
 
   const port = Number(parsed.port);
   const token = typeof parsed.token === "string" ? parsed.token : "";
+  const timeoutSeconds = Number((parsed as any).timeoutSeconds ?? 300);
+  const timeoutMs =
+    Math.min(Math.max(Number.isFinite(timeoutSeconds) ? timeoutSeconds : 300, 5), 3600) * 1000;
 
   if (!Number.isInteger(port) || port <= 0 || port > 65535) {
     throw new Error(`Revit MCP config has an invalid port: ${String(parsed.port)}.`);
@@ -47,5 +51,5 @@ export function loadRevitConfig(): RevitServerConfig {
     throw new Error(`Revit MCP config at ${configPath} has no access token.`);
   }
 
-  return { port, token };
+  return { port, token, timeoutMs };
 }

@@ -43,6 +43,13 @@ namespace RevitMCPCommandSet.Services
             {
                 var elementIds = new List<int>();
                 _warnings.Clear();
+
+                using (Transaction batchTransaction = new Transaction(doc, "create_surface_elements"))
+                {
+                    var warningCollector = new BatchWarningCollector();
+                    BatchFailure.Attach(batchTransaction, warningCollector);
+                    batchTransaction.Start();
+
                 foreach (var data in CreatedInfo)
                 {
                     int requestedTypeId = data.TypeId;
@@ -224,9 +231,10 @@ namespace RevitMCPCommandSet.Services
 
                     // Step3 批量创建楼板
                     Floor floor = null;
-                    using (Transaction transaction = new Transaction(doc, "创建面状构件"))
+                    SubTransaction subTransaction = new SubTransaction(doc);
+                    try
                     {
-                        transaction.Start();
+                        subTransaction.Start();
 
                         switch (builtInCategory)
                         {
@@ -302,9 +310,27 @@ namespace RevitMCPCommandSet.Services
                                 break;
                         }
 
-                        transaction.Commit();
+                        subTransaction.Commit();
+                    }
+                    catch (Exception ex)
+                    {
+                        if (subTransaction.GetStatus() == TransactionStatus.Started)
+                        {
+                            subTransaction.RollBack();
+                        }
+                        _warnings.Add($"item failed: {ex.Message}");
+                    }
+                    finally
+                    {
+                        subTransaction.Dispose();
                     }
                 }
+
+                doc.Regenerate();
+                batchTransaction.Commit();
+                _warnings.AddRange(warningCollector.Warnings);
+                }
+
                 string message = $"Successfully created {elementIds.Count} element(s).";
                 if (_warnings.Count > 0)
                 {

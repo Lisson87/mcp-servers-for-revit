@@ -211,7 +211,6 @@ namespace RevitMCPCommandSet.Services
                                 if (shouldFlip)
                                 {
                                     instance.flipFacing();
-                                    doc.Regenerate();
                                 }
                             }
 

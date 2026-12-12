@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using RevitMCPSDK.API.Interfaces;
 using System;
 using System.IO;
@@ -18,6 +18,10 @@ namespace revit_mcp_plugin.Configuration
 
         [JsonProperty("token")]
         public string Token { get; set; } = string.Empty;
+
+        [JsonProperty("timeoutSeconds")]
+        public int TimeoutSeconds { get; set; } = 300;
+
 
         public static string GetConfigPath()
         {
@@ -64,6 +68,13 @@ namespace revit_mcp_plugin.Configuration
                 config.Token = GenerateToken();
                 changed = true;
             }
+
+            if (config.TimeoutSeconds < 5 || config.TimeoutSeconds > 3600)
+            {
+                config.TimeoutSeconds = 300;
+                changed = true;
+            }
+
 
             if (changed)
             {

@@ -103,11 +103,12 @@ The plugin listens on `127.0.0.1` only and requires an access token. Both the pl
 ```json
 {
   "port": 8080,
-  "token": "<generated automatically on first start>"
+  "token": "<generated automatically on first start>",
+  "timeoutSeconds": 300
 }
 ```
 
-The token is created when the plugin initializes. Delete the file to rotate the token; the server re-reads it on every connection. If port 8080 is already in use, change `port` in this file and restart both Revit and the MCP client.
+The token is created when the plugin initializes. Delete the file to rotate the token; the server re-reads it on every connection. If port 8080 is already in use, change `port` in this file and restart both Revit and the MCP client. `timeoutSeconds` (default 300, range 5–3600) is the shared command timeout read by both the plugin and the server.
 
 `send_code_to_revit` compiles and executes arbitrary C# inside the Revit process. Keep it disabled unless the connected client is trusted.
 

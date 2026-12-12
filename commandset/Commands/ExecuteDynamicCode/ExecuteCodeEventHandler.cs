@@ -1,5 +1,8 @@
 using System.IO;
 using System.Reflection;
+using System.Collections.Concurrent;
+using System.Security.Cryptography;
+using System.Text;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Microsoft.CodeAnalysis;
@@ -28,6 +31,16 @@ namespace RevitMCPCommandSet.Commands.ExecuteDynamicCode
             NullValueHandling = NullValueHandling.Ignore,
             MaxDepth = 64,
         });
+
+        // Compiling every snippet costs hundreds of milliseconds: references are
+        // collected once and compiled assemblies are reused by code hash.
+        private const int MaxCachedAssemblies = 64;
+
+        private static readonly object ReferencesLock = new object();
+        private static readonly ConcurrentDictionary<string, Lazy<byte[]>> AssemblyCache =
+            new ConcurrentDictionary<string, Lazy<byte[]>>(StringComparer.Ordinal);
+
+        private static MetadataReference[] _references;
 
         // 代码执行参数
         private string _generatedCode;
@@ -187,20 +200,36 @@ namespace AIGeneratedCode
     }}
 }}";
 
+            var assembly = Assembly.Load(GetOrCompileBytes(wrappedCode));
+            var executorType = assembly.GetType("AIGeneratedCode.CodeExecutor");
+            var executeMethod = executorType.GetMethod("Execute");
+
+            return executeMethod.Invoke(null, new object[] { doc, parameters });
+        }
+
+        private static byte[] GetOrCompileBytes(string wrappedCode)
+        {
+            if (AssemblyCache.Count > MaxCachedAssemblies)
+            {
+                AssemblyCache.Clear();
+            }
+
+            string key = ComputeHash(wrappedCode);
+            Lazy<byte[]> lazy = AssemblyCache.GetOrAdd(
+                key,
+                _ => new Lazy<byte[]>(() => CompileAssembly(wrappedCode)));
+
+            return lazy.Value;
+        }
+
+        private static byte[] CompileAssembly(string wrappedCode)
+        {
             var syntaxTree = CSharpSyntaxTree.ParseText(wrappedCode);
 
-            // 添加必要的程序集引用（引用所有已加载的程序集）
-            var references = AppDomain.CurrentDomain.GetAssemblies()
-                .Where(a => !a.IsDynamic && !string.IsNullOrEmpty(a.Location))
-                .Select(a => MetadataReference.CreateFromFile(a.Location))
-                .Cast<MetadataReference>()
-                .ToList();
-
-            // 编译代码
             var compilation = CSharpCompilation.Create(
                 "AIGeneratedCode",
                 syntaxTrees: new[] { syntaxTree },
-                references: references,
+                references: GetReferences(),
                 options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
             );
 
@@ -208,7 +237,6 @@ namespace AIGeneratedCode
             {
                 var result = compilation.Emit(ms);
 
-                // 处理编译结果
                 if (!result.Success)
                 {
                     var errors = string.Join("\n", result.Diagnostics
@@ -217,13 +245,39 @@ namespace AIGeneratedCode
                     throw new Exception($"代码编译错误:\n{errors}");
                 }
 
-                // 反射调用执行方法
-                ms.Seek(0, SeekOrigin.Begin);
-                var assembly = Assembly.Load(ms.ToArray());
-                var executorType = assembly.GetType("AIGeneratedCode.CodeExecutor");
-                var executeMethod = executorType.GetMethod("Execute");
+                return ms.ToArray();
+            }
+        }
 
-                return executeMethod.Invoke(null, new object[] { doc, parameters });
+        private static MetadataReference[] GetReferences()
+        {
+            MetadataReference[] cached = _references;
+            if (cached != null)
+            {
+                return cached;
+            }
+
+            lock (ReferencesLock)
+            {
+                if (_references == null)
+                {
+                    _references = AppDomain.CurrentDomain.GetAssemblies()
+                        .Where(a => !a.IsDynamic && !string.IsNullOrEmpty(a.Location))
+                        .Select(a => MetadataReference.CreateFromFile(a.Location))
+                        .Cast<MetadataReference>()
+                        .ToArray();
+                }
+
+                return _references;
+            }
+        }
+
+        private static string ComputeHash(string value)
+        {
+            using (SHA256 sha = SHA256.Create())
+            {
+                byte[] bytes = sha.ComputeHash(Encoding.UTF8.GetBytes(value));
+                return BitConverter.ToString(bytes).Replace("-", string.Empty);
             }
         }
 

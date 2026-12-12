@@ -45,6 +45,13 @@ namespace RevitMCPCommandSet.Services
             {
                 var elementIds = new List<int>();
                 _warnings.Clear();
+
+                using (Transaction batchTransaction = new Transaction(doc, "create_line_elements"))
+                {
+                    var warningCollector = new BatchWarningCollector();
+                    BatchFailure.Attach(batchTransaction, warningCollector);
+                    batchTransaction.Start();
+
                 foreach (var data in CreatedInfo)
                 {
                     int requestedTypeId = data.TypeId;
@@ -204,9 +211,10 @@ namespace RevitMCPCommandSet.Services
                     }
 
                     // Step3 调用通用方法创建族实例
-                    using (Transaction transaction = new Transaction(doc, "创建点状构件"))
+                    SubTransaction subTransaction = new SubTransaction(doc);
+                    try
                     {
-                        transaction.Start();
+                        subTransaction.Start();
                         switch (builtInCategory)
                         {
                             case BuiltInCategory.OST_Walls:
@@ -268,10 +276,27 @@ namespace RevitMCPCommandSet.Services
                                 }
                                 break;
                         }
-                        //doc.Refresh();
-                        transaction.Commit();
+                        subTransaction.Commit();
+                    }
+                    catch (Exception ex)
+                    {
+                        if (subTransaction.GetStatus() == TransactionStatus.Started)
+                        {
+                            subTransaction.RollBack();
+                        }
+                        _warnings.Add($"item failed: {ex.Message}");
+                    }
+                    finally
+                    {
+                        subTransaction.Dispose();
                     }
                 }
+
+                doc.Regenerate();
+                batchTransaction.Commit();
+                _warnings.AddRange(warningCollector.Warnings);
+                }
+
                 string message = $"Successfully created {elementIds.Count} element(s).";
                 if (_warnings.Count > 0)
                 {

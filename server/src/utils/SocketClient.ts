@@ -7,16 +7,18 @@ export class RevitClientConnection {
   host: string;
   port: number;
   token: string;
+  timeoutMs: number;
   socket: net.Socket;
   isConnected: boolean = false;
   responseCallbacks: Map<string, (response: string) => void> = new Map();
   requestTimers: Map<string, ReturnType<typeof setTimeout>> = new Map();
   buffer: string = "";
 
-  constructor(host: string, port: number, token: string) {
+  constructor(host: string, port: number, token: string, timeoutMs: number = 300000) {
     this.host = host;
     this.port = port;
     this.token = token;
+    this.timeoutMs = timeoutMs;
     this.socket = new net.Socket();
     this.setupSocketListeners();
   }
@@ -234,7 +236,7 @@ export class RevitClientConnection {
     });
   }
 
-  public sendCommand(command: string, params: any = {}, timeoutMs: number = 300000): Promise<any> {
+  public sendCommand(command: string, params: any = {}, timeoutMs?: number): Promise<any> {
     if (!this.isConnected) {
       return Promise.reject(new Error("Not connected to Revit. Start Revit and enable Revit MCP Switch."));
     }
@@ -245,7 +247,7 @@ export class RevitClientConnection {
         method: command,
         params: params,
       },
-      timeoutMs
+      timeoutMs ?? this.timeoutMs
     );
   }
 }

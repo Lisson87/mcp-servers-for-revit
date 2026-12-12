@@ -1,6 +1,7 @@
 ﻿using Autodesk.Revit.UI;
 using Newtonsoft.Json.Linq;
 using RevitMCPSDK.API.Base;
+using RevitMCPCommandSet.Utils;
 
 namespace RevitMCPCommandSet.Commands.ExecuteDynamicCode
 {
@@ -37,14 +38,12 @@ namespace RevitMCPCommandSet.Commands.ExecuteDynamicCode
                 // 设置执行参数
                 _handler.SetExecutionParameters(code, executionParameters, transactionMode);
 
-                // MCP improvement: first wait 60s via base; if not done, keep waiting up to 240s more
-                // (large batch operations used to time out after exactly 1 minute).
-                if (!RaiseAndWaitForCompletion(60000))
+                // The timeout is shared with the MCP server through config.json
+                // (timeoutSeconds, default 300) so both sides give up together.
+                int timeoutMs = RevitMcpConfig.GetTimeoutSeconds() * 1000;
+                if (!RaiseAndWaitForCompletion(timeoutMs))
                 {
-                    if (!_handler.WaitForCompletion(240000))
-                    {
-                        throw new TimeoutException("代码执行超时");
-                    }
+                    throw new TimeoutException($"code execution timed out after {timeoutMs / 1000}s");
                 }
                 return _handler.ResultInfo;
             }
