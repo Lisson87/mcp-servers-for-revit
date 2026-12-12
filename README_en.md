@@ -118,9 +118,9 @@ Tool definitions are sent to the model on every request, so the set can be limit
 | Profile | Tools | Purpose |
 | ------- | ----- | ------- |
 | `read` | 9 | read-only audit |
-| `core` (default) | 14 | everyday drafting |
-| `draw` | 20 | `core` + grids, dimensions, framing, tags |
-| `full` | 28 | every tool |
+| `core` (default) | 16 | everyday drafting |
+| `draw` | 22 | `core` + grids, dimensions, framing, tags |
+| `full` | 30 | every tool |
 
 An explicit list is also accepted: `REVIT_MCP_PROFILE=core,analyze_model_statistics` — profiles and individual names are merged. An unknown value falls back to `core` with a warning on stderr.
 
@@ -160,6 +160,8 @@ Tools outside the active profile are not registered and are invisible to the cli
 | `analyze_model_statistics` | Analyze model complexity with element counts |
 | `create_point_based_element` | Create point-based elements (door, window, furniture) |
 | `create_line_based_element` | Create line-based elements (wall, beam, pipe) |
+| `create_walls_batch` | Create walls in one call by segments |
+| `place_openings_batch` | Place doors/windows by host wall index |
 | `create_surface_based_element` | Create surface-based elements (floor, ceiling, roof) |
 | `create_grid` | Create a grid system with smart spacing generation |
 | `create_level` | Create levels at specified elevations |

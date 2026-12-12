@@ -41,7 +41,7 @@
     <PropertyGroup Condition="$(Configuration.Contains('R26'))">
         <RevitVersion>2026</RevitVersion>
         <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
-        <DefineConstants>$(DefineConstants);REVIT2022_OR_GREATER;REVIT2023_OR_GREATER;REVIT2024_OR_GREATER</DefineConstants>
+        <DefineConstants>$(DefineConstants);REVIT2022_OR_GREATER;REVIT2023_OR_GREATER;REVIT2024_OR_GREATER;REVIT2026_OR_GREATER</DefineConstants>
         <RevitApiPackageVersion>2026.4.0</RevitApiPackageVersion>
         <RevitToolkitPackageVersion>2026.1.5</RevitToolkitPackageVersion>
         <RevitExtensionsPackageVersion>2026.1.6</RevitExtensionsPackageVersion>

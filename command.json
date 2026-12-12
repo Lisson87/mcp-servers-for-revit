@@ -122,6 +122,16 @@
       "commandName": "create_dimensions",
       "description": "Create dimension annotations between elements or points in the current view",
       "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "create_walls_batch",
+      "description": "Create walls in one call by segments",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "place_openings_batch",
+      "description": "Place doors and windows by host wall index",
+      "assemblyPath": "RevitMCPCommandSet.dll"
     }
   ]
 }
