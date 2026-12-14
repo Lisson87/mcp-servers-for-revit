@@ -34,7 +34,7 @@ Restart Claude Desktop. When you see the hammer icon, the MCP server is connecte
 
 ## Supported Tools
 
-Tool registration is limited by `REVIT_MCP_PROFILE`: `read` (11 tools), `core` (19, default), `draw` (28) or `full` (37). The table below lists the full set. An explicit comma-separated list is also accepted.
+Tool registration is limited by `REVIT_MCP_PROFILE`: `read` (16 tools), `core` (24, default), `draw` (37) or `full` (46). The table below lists the full set. An explicit comma-separated list is also accepted.
 
 | Tool | Description |
 | ---- | ----------- |
@@ -72,6 +72,15 @@ Tool registration is limited by `REVIT_MCP_PROFILE`: `read` (11 tools), `core` (
 | `store_room_data` | Store room metadata in local database |
 | `query_stored_data` | Query stored project and room data |
 | `send_code_to_revit` | Send C# code to Revit to execute |
+| `get_project_info` | Project metadata, phases, worksets, links and levels |
+| `check_model_health` | Model health score, warnings and cleanup recommendations |
+| `find_untagged_elements` | Find elements without tags in a view |
+| `find_undimensioned_elements` | Find elements without dimensions in a view |
+| `create_schedule` | Create a native Revit schedule with fields and filters |
+| `export_schedule` | Export a schedule to CSV, TSV or TXT |
+| `create_view` | Create plan, section, elevation or 3D views |
+| `set_view_crop` | Enable, disable or fit a view crop box |
+| `load_family` | Load a family, list families or duplicate a type |
 | `say_hello` | Display a greeting dialog in Revit (connection test) |
 
 ## Development

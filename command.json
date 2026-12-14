@@ -167,6 +167,51 @@
       "commandName": "batch_export",
       "description": "Export sheets or views to PDF, DWG or DXF",
       "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "get_project_info",
+      "description": "Project metadata, phases, worksets, links and levels",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "check_model_health",
+      "description": "Model health score, warnings and cleanup recommendations",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "find_untagged_elements",
+      "description": "Find elements without tags in a view",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "find_undimensioned_elements",
+      "description": "Find elements without dimensions in a view",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "create_schedule",
+      "description": "Create a native Revit schedule with fields and filters",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "export_schedule",
+      "description": "Export a schedule to CSV, TSV or TXT",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "create_view",
+      "description": "Create plan, ceiling, section, elevation or 3D views",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "set_view_crop",
+      "description": "Enable, disable or fit a view crop box",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "load_family",
+      "description": "Load a family, list families or duplicate a type",
+      "assemblyPath": "RevitMCPCommandSet.dll"
     }
   ]
 }

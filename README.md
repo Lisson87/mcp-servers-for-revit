@@ -11,7 +11,7 @@ MCP-сервер для Autodesk Revit: ИИ-клиент (Claude, Cline, MultiT
 ## Что изменено в этом форке
 
 - **Компактный вывод.** Ответы инструментов — однострочный JSON без пустых полей, `uniqueId` и дублей `ElementId`; вложенный JSON разворачивается, большие ответы обрезаются с пометкой.
-- **Профили инструментов.** `REVIT_MCP_PROFILE` (`read`, `core`, `draw`, `full`) сокращает схемы в каждом запросе: `core` — около 21 тыс. символов вместо 39,5 тыс. у первоначального полного набора.
+- **Профили инструментов.** `REVIT_MCP_PROFILE` (`read`, `core`, `draw`, `full`) сокращает схемы в каждом запросе: `core` — около 29,5 тыс. символов (`full` — около 49,3 тыс.).
 - **Пакетное черчение.** `create_walls_batch`, `place_openings_batch` и `draw_level` принимают массивы, ссылаются на стены по индексу и работают за один вызов вместо цепочки «создать → узнать id → вставить».
 - **`draw_level`.** Этаж целиком: уровни → стены → проёмы → перекрытия → помещения. Одна группа транзакций — один шаг Undo, ошибки по фазам и индексам.
 - **`dryRun`.** Проверка уровней, типов, геометрии проёмов, площади перекрытий и контура помещений без изменений в модели.
@@ -19,6 +19,7 @@ MCP-сервер для Autodesk Revit: ИИ-клиент (Claude, Cline, MultiT
 - **Файлы вместо чата.** `export_room_data`, `get_material_quantities` и `analyze_model_statistics` пишут JSON в `%TEMP%\revit-mcp` и возвращают путь и сводку; полный массив — по `inline: true`.
 - **Кэш модели.** `model_survey` хранится в `revit-data.db` по документу: `cached: true` при неизменном файле, `refresh`, `filter`, `limit` и `since` для дельты.
 - **Параметры и выдача.** `get_element_parameters` и `set_element_parameters` (с `dryRun`), `get_warnings`, листы и видовые экраны, `batch_export` в PDF/DWG/DXF.
+- **Аудит и документация.** `get_project_info`, `check_model_health`, `find_untagged_elements`, `find_undimensioned_elements`, спецификации (`create_schedule`, `export_schedule`), виды и кроп (`create_view`, `set_view_crop`), семейства (`load_family`).
 - **Скорость.** Кэш компиляции Roslyn, одно постоянное TCP-соединение, одна транзакция и один `Regenerate()` на партию, общий таймаут команд.
 
 ## Требования
@@ -113,10 +114,10 @@ claude mcp add mcp-server-for-revit -- node "C:\Projects\mcp-servers-for-revit\s
 
 | Профиль | Инструментов | Назначение |
 | ------- | ------------ | ---------- |
-| `read` | 11 | чтение и аудит модели |
-| `core` (по умолчанию) | 19 | повседневное черчение |
-| `draw` | 28 | `core` + сетки, размеры, каркас, марки |
-| `full` | 37 | все инструменты |
+| `read` | 16 | чтение и аудит модели |
+| `core` (по умолчанию) | 24 | повседневное черчение |
+| `draw` | 37 | `core` + сетки, размеры, каркас, марки |
+| `full` | 46 | все инструменты |
 
 Профиль задаётся переменной `REVIT_MCP_PROFILE` в блоке `env`/`environment` MCP-клиента или в окружении Windows. Можно перечислить инструменты явно: `core,analyze_model_statistics`. Инструменты вне профиля не регистрируются и не видны модели. Смена профиля требует перезапуска MCP-сервера (клиента), Revit перезапускать не нужно.
 
@@ -124,12 +125,13 @@ claude mcp add mcp-server-for-revit -- node "C:\Projects\mcp-servers-for-revit\s
 
 | Группа | Инструменты |
 | ------ | ----------- |
-| Чтение | `get_current_view_info`, `get_current_view_elements`, `get_selected_elements`, `get_available_family_types`, `model_survey`, `get_element_parameters`, `get_warnings` |
+| Чтение | `get_current_view_info`, `get_current_view_elements`, `get_selected_elements`, `get_available_family_types`, `model_survey`, `get_element_parameters`, `get_warnings`, `get_project_info`, `check_model_health`, `find_untagged_elements`, `find_undimensioned_elements` |
 | Данные | `export_room_data`, `get_material_quantities`, `analyze_model_statistics`, `query_stored_data` |
 | Черчение | `create_level`, `create_walls_batch`, `place_openings_batch`, `draw_level`, `create_room`, `create_line_based_element`, `create_point_based_element`, `create_surface_based_element`, `create_structural_framing_system`, `place_openings` |
 | Аннотации | `create_grid`, `create_dimensions`, `tag_all_walls`, `tag_all_rooms`, `color_elements` |
 | Правка и код | `delete_element`, `operate_element`, `set_element_parameters`, `send_code_to_revit` |
-| Документация | `create_sheet`, `place_viewport`, `batch_export` |
+| Документация | `create_sheet`, `place_viewport`, `batch_export`, `create_schedule`, `export_schedule` |
+| Виды и семейства | `create_view`, `set_view_crop`, `load_family` |
 | Прочее | `ai_element_filter`, `store_project_data`, `store_room_data`, `say_hello` |
 
 Крупные результаты (`export_room_data`, `get_material_quantities`, `analyze_model_statistics`) сохраняются в `%TEMP%\revit-mcp\<документ>-<вид>.json`; в ответе — `file`, размер и сводка. `model_survey` кэшируется в `%APPDATA%\revit_mcp_plugin\revit-data.db`.

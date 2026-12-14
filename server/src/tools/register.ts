@@ -39,6 +39,11 @@ const CORE = [
   "create_room",
   "delete_element",
   "operate_element",
+  "create_view",
+  "set_view_crop",
+  "create_schedule",
+  "export_schedule",
+  "load_family",
 ];
 
 const READ = [
@@ -53,6 +58,11 @@ const READ = [
   "get_material_quantities",
   "analyze_model_statistics",
   "query_stored_data",
+  "get_project_info",
+  "check_model_health",
+  "find_untagged_elements",
+  "find_undimensioned_elements",
+  "export_schedule",
 ];
 
 const DRAW = [
@@ -66,6 +76,10 @@ const DRAW = [
   "create_sheet",
   "place_viewport",
   "batch_export",
+  "get_project_info",
+  "check_model_health",
+  "find_untagged_elements",
+  "find_undimensioned_elements",
 ];
 
 const PROFILES: Record<string, readonly string[]> = {
