@@ -11,7 +11,7 @@ MCP server for Autodesk Revit: an AI client (Claude, Cline, MultiTool and others
 ## What changed in this fork
 
 - **Compact output.** Single-line JSON without empty fields, `uniqueId` or duplicate `ElementId`; nested JSON is unwrapped and oversized answers are truncated.
-- **Tool profiles.** `REVIT_MCP_PROFILE` (`read`, `core`, `draw`, `full`) shrinks the schema sent with every request: `core` is about 19.5k characters instead of 39.5k for the full set.
+- **Tool profiles.** `REVIT_MCP_PROFILE` (`read`, `core`, `draw`, `full`) shrinks the schema sent with every request: `core` is about 21k characters instead of 39.5k in the original full set.
 - **Batch drafting.** `create_walls_batch`, `place_openings_batch` and `draw_level` accept arrays and reference walls by index, replacing the create → read ids → insert loop.
 - **`draw_level`.** A whole floor: levels → walls → openings → floors → rooms. One transaction group — one undo step, failures reported by phase and index.
 - **`dryRun`.** Validates levels, types, opening geometry, floor area and room contours without touching the model.
