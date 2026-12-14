@@ -137,6 +137,36 @@
       "commandName": "draw_level",
       "description": "Draw a floor in one call: levels, walls, openings, floors, rooms",
       "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "get_element_parameters",
+      "description": "Read instance and type parameters of elements",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "set_element_parameters",
+      "description": "Set a parameter on many elements",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "get_warnings",
+      "description": "Model warnings grouped by message",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "create_sheet",
+      "description": "Create a sheet and place views",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "place_viewport",
+      "description": "Place a view on a sheet",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "batch_export",
+      "description": "Export sheets or views to PDF, DWG or DXF",
+      "assemblyPath": "RevitMCPCommandSet.dll"
     }
   ]
 }

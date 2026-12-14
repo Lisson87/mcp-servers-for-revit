@@ -22,6 +22,8 @@ import { fileURLToPath } from "url";
 const CORE = [
   "send_code_to_revit",
   "model_survey",
+  "get_element_parameters",
+  "set_element_parameters",
   "get_current_view_info",
   "get_current_view_elements",
   "get_available_family_types",
@@ -41,6 +43,8 @@ const CORE = [
 
 const READ = [
   "model_survey",
+  "get_element_parameters",
+  "get_warnings",
   "get_current_view_info",
   "get_current_view_elements",
   "get_selected_elements",
@@ -59,6 +63,9 @@ const DRAW = [
   "color_elements",
   "tag_all_rooms",
   "tag_all_walls",
+  "create_sheet",
+  "place_viewport",
+  "batch_export",
 ];
 
 const PROFILES: Record<string, readonly string[]> = {

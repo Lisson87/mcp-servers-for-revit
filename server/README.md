@@ -34,11 +34,13 @@ Restart Claude Desktop. When you see the hammer icon, the MCP server is connecte
 
 ## Supported Tools
 
-Tool registration is limited by `REVIT_MCP_PROFILE`: `read` (9 tools), `core` (17, default), `draw` (23) or `full` (31). The table below lists the full set. An explicit comma-separated list is also accepted.
+Tool registration is limited by `REVIT_MCP_PROFILE`: `read` (11 tools), `core` (19, default), `draw` (28) or `full` (37). The table below lists the full set. An explicit comma-separated list is also accepted.
 
 | Tool | Description |
 | ---- | ----------- |
 | `get_current_view_info` | Get current active view info |
+| `get_element_parameters` | Read instance and type parameters |
+| `get_warnings` | Model warnings grouped by message |
 | `get_current_view_elements` | Get elements from the current active view |
 | `get_available_family_types` | Get available family types in current project |
 | `get_selected_elements` | Get currently selected elements |
@@ -55,9 +57,13 @@ Tool registration is limited by `REVIT_MCP_PROFILE`: `read` (9 tools), `core` (1
 | `create_level` | Create levels at specified elevations |
 | `create_room` | Create and place rooms at specified locations |
 | `create_dimensions` | Create dimension annotations in the current view |
+| `create_sheet` | Create a sheet and place views |
+| `place_viewport` | Place a view on a sheet |
+| `batch_export` | Export sheets or views to PDF, DWG or DXF |
 | `create_structural_framing_system` | Create a structural beam framing system |
 | `delete_element` | Delete elements by ID |
 | `operate_element` | Operate on elements (select, setColor, hide, etc.) |
+| `set_element_parameters` | Set parameters on many elements |
 | `color_elements` | Color elements based on a parameter value |
 | `tag_all_walls` | Tag all walls in the current view |
 | `tag_all_rooms` | Tag all rooms in the current view |
