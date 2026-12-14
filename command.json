@@ -212,6 +212,71 @@
       "commandName": "load_family",
       "description": "Load a family, list families or duplicate a type",
       "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "get_linked_elements",
+      "description": "Query elements from linked Revit models",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "manage_links",
+      "description": "List, reload or unload Revit links",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "get_compound_structure",
+      "description": "Read layered wall, floor, roof or ceiling structure",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "set_compound_structure",
+      "description": "Replace compound structure layers",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "get_worksets",
+      "description": "List worksets with element counts",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "set_element_workset",
+      "description": "Move elements to a workset",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "save_selection",
+      "description": "Save named element selection",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "load_selection",
+      "description": "Load or list saved selections",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "navigate_view",
+      "description": "Activate, zoom or close a view",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "create_text_note",
+      "description": "Create text notes in views",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "create_filled_region",
+      "description": "Create a filled region from boundary points",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "override_graphics",
+      "description": "Set or reset element graphic overrides",
+      "assemblyPath": "RevitMCPCommandSet.dll"
+    },
+    {
+      "commandName": "create_views_from_rooms",
+      "description": "Create callout, section or elevation views from rooms",
+      "assemblyPath": "RevitMCPCommandSet.dll"
     }
   ]
 }

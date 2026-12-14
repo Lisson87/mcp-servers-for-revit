@@ -34,7 +34,7 @@ Restart Claude Desktop. When you see the hammer icon, the MCP server is connecte
 
 ## Supported Tools
 
-Tool registration is limited by `REVIT_MCP_PROFILE`: `read` (16 tools), `core` (24, default), `draw` (37) or `full` (46). The table below lists the full set. An explicit comma-separated list is also accepted.
+Tool registration is limited by `REVIT_MCP_PROFILE`: `read` (20 tools), `core` (36, default), `draw` (49) or `full` (59). The table below lists the full set. An explicit comma-separated list is also accepted.
 
 | Tool | Description |
 | ---- | ----------- |
@@ -81,6 +81,19 @@ Tool registration is limited by `REVIT_MCP_PROFILE`: `read` (16 tools), `core` (
 | `create_view` | Create plan, section, elevation or 3D views |
 | `set_view_crop` | Enable, disable or fit a view crop box |
 | `load_family` | Load a family, list families or duplicate a type |
+| `get_linked_elements` | Query elements from linked Revit models |
+| `manage_links` | List, reload or unload Revit links |
+| `get_compound_structure` | Read layered wall, floor, roof or ceiling structure |
+| `set_compound_structure` | Replace compound structure layers |
+| `get_worksets` | List worksets with element counts |
+| `set_element_workset` | Move elements to a workset |
+| `save_selection` | Save named element selection |
+| `load_selection` | Load or list saved selections |
+| `navigate_view` | Activate, zoom or close a view |
+| `create_text_note` | Create text notes in views |
+| `create_filled_region` | Create a filled region from boundary points |
+| `override_graphics` | Set or reset element graphic overrides |
+| `create_views_from_rooms` | Create callout, section or elevation views from rooms |
 | `say_hello` | Display a greeting dialog in Revit (connection test) |
 
 ## Development

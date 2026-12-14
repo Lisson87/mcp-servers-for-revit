@@ -20,6 +20,7 @@ MCP server for Autodesk Revit: an AI client (Claude, Cline, MultiTool and others
 - **Model cache.** `model_survey` is cached in `revit-data.db` per document: `cached: true` while the file is unchanged, plus `refresh`, `filter`, `limit` and `since`.
 - **Parameters and output.** `get_element_parameters` and `set_element_parameters` (with `dryRun`), `get_warnings`, sheets and viewports, `batch_export` to PDF/DWG/DXF.
 - **Audit and documentation.** `get_project_info`, `check_model_health`, `find_untagged_elements`, `find_undimensioned_elements`, schedules (`create_schedule`, `export_schedule`), views and crop (`create_view`, `set_view_crop`), families (`load_family`).
+- **Coordination and interiors.** Links (`get_linked_elements`, `manage_links`), compound structures (`get_compound_structure`, `set_compound_structure`), worksets, saved selections, navigation, text and filled regions, graphic overrides, room sections and elevations (`create_views_from_rooms`).
 - **Speed.** Roslyn compilation cache, one persistent TCP connection, one transaction and one `Regenerate()` per batch, a shared command timeout.
 
 ## Requirements
@@ -114,10 +115,10 @@ The plugin listens on `127.0.0.1` only and requires a token. Both processes read
 
 | Profile | Tools | Purpose |
 | ------- | ----- | ------- |
-| `read` | 16 | read-only audit |
-| `core` (default) | 24 | everyday drafting |
-| `draw` | 37 | `core` plus grids, dimensions, framing, tags |
-| `full` | 46 | every tool |
+| `read` | 20 | read-only audit |
+| `core` (default) | 36 | everyday drafting |
+| `draw` | 49 | `core` plus grids, dimensions, framing, tags |
+| `full` | 59 | every tool |
 
 Set `REVIT_MCP_PROFILE` in the client `env`/`environment` block or in the Windows environment. An explicit list is also accepted: `core,analyze_model_statistics`. Tools outside the profile are not registered and stay invisible to the model. Changing the profile restarts the MCP server (client); Revit does not need a restart.
 
@@ -132,6 +133,11 @@ Set `REVIT_MCP_PROFILE` in the client `env`/`environment` block or in the Window
 | Edit and code | `delete_element`, `operate_element`, `set_element_parameters`, `send_code_to_revit` |
 | Documentation | `create_sheet`, `place_viewport`, `batch_export`, `create_schedule`, `export_schedule` |
 | Views and families | `create_view`, `set_view_crop`, `load_family` |
+| Coordination | `get_linked_elements`, `manage_links` |
+| Compound structures | `get_compound_structure`, `set_compound_structure` |
+| Worksets | `get_worksets`, `set_element_workset` |
+| Selection and navigation | `save_selection`, `load_selection`, `navigate_view` |
+| Presentation | `create_text_note`, `create_filled_region`, `override_graphics`, `create_views_from_rooms` |
 | Other | `ai_element_filter`, `store_project_data`, `store_room_data`, `say_hello` |
 
 Large results (`export_room_data`, `get_material_quantities`, `analyze_model_statistics`) are saved to `%TEMP%\revit-mcp\<document>-<kind>.json`; the response carries `file`, size and a summary. `model_survey` is cached in `%APPDATA%\revit_mcp_plugin\revit-data.db`.

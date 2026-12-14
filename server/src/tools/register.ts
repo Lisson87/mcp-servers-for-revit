@@ -44,6 +44,18 @@ const CORE = [
   "create_schedule",
   "export_schedule",
   "load_family",
+  "manage_links",
+  "set_compound_structure",
+  "set_element_workset",
+  "save_selection",
+  "navigate_view",
+  "create_text_note",
+  "create_filled_region",
+  "override_graphics",
+  "create_views_from_rooms",
+  "get_linked_elements",
+  "get_compound_structure",
+  "get_worksets",
 ];
 
 const READ = [
@@ -63,6 +75,10 @@ const READ = [
   "find_untagged_elements",
   "find_undimensioned_elements",
   "export_schedule",
+  "get_linked_elements",
+  "get_compound_structure",
+  "get_worksets",
+  "load_selection",
 ];
 
 const DRAW = [
