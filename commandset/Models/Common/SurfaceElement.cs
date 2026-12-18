@@ -58,4 +58,10 @@ public class SurfaceElement
     ///     参数化属性
     /// </summary>
     public Dictionary<string, double> Parameters { get; set; }
+
+    /// <summary>
+    ///     Idempotency key stored in Comments/Mark to skip already created elements
+    /// </summary>
+    [JsonProperty("ref")]
+    public string Ref { get; set; }
 }

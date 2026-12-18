@@ -69,6 +69,7 @@ export function registerAIElementFilterTool(server: McpServer) {
           .describe("Max elements, default 50."),
       })
         .describe("Filter parameters."),
+      fields: z.array(z.string()).optional().describe("Return only these keys, e.g. name,mark,category."),
       detail: detailSchema,
     },
     async (args, extra) => {
@@ -86,7 +87,7 @@ export function registerAIElementFilterTool(server: McpServer) {
           content: [
             {
               type: "text",
-              text: json(response, detail),
+              text: json(response, detail, args.fields),
             },
           ],
         };

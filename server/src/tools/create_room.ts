@@ -49,6 +49,7 @@ export function registerCreateRoomTool(server: McpServer) {
               .string()
               .optional()
               .describe("Comments."),
+            ref: z.string().optional().describe("Idempotency key; skips rooms created with the same ref."),
           })
         )
         .describe("Rooms to create."),

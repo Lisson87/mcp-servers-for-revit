@@ -30,7 +30,8 @@ namespace RevitMCPCommandSet.Commands.Annotation
                 _handler.SetParameters(
                     parameters["boundaryPoints"] as JArray,
                     parameters.Value<int?>("viewId"),
-                    parameters.Value<string>("filledRegionTypeName"));
+                    parameters.Value<string>("filledRegionTypeName"),
+                    parameters.Value<string>("ref"));
 
                 if (!RaiseAndWaitForCompletion(60000))
                 {
@@ -53,15 +54,17 @@ namespace RevitMCPCommandSet.Commands.Annotation
         private JArray _boundaryPoints;
         private int? _viewId;
         private string _typeName;
+        private string _refValue;
 
         public object Result { get; private set; }
         public bool TaskCompleted { get; private set; }
 
-        public void SetParameters(JArray boundaryPoints, int? viewId, string typeName)
+        public void SetParameters(JArray boundaryPoints, int? viewId, string typeName, string refValue = null)
         {
             _boundaryPoints = boundaryPoints;
             _viewId = viewId;
             _typeName = typeName;
+            _refValue = refValue;
             TaskCompleted = false;
             _resetEvent.Reset();
         }
@@ -119,6 +122,21 @@ namespace RevitMCPCommandSet.Commands.Annotation
                 throw new InvalidOperationException("View not found");
             }
 
+            if (!string.IsNullOrWhiteSpace(_refValue))
+            {
+                var regionRefIndex = ElementRef.Load(new FilteredElementCollector(doc).OfClass(typeof(FilledRegion)).WhereElementIsNotElementType());
+                if (regionRefIndex.TryGetValue(_refValue.Trim(), out long existingRegionId))
+                {
+                    return new Dictionary<string, object>
+                    {
+                        { "ok", true },
+                        { "skipped", 1 },
+                        { "filledRegionId", existingRegionId },
+                        { "ms", stopwatch.ElapsedMilliseconds },
+                    };
+                }
+            }
+
             FilledRegionType regionType = ResolveType(doc);
             List<XYZ> points = ReadPoints();
             if (points.Count < 3)
@@ -145,6 +163,10 @@ namespace RevitMCPCommandSet.Commands.Annotation
                 try
                 {
                     region = FilledRegion.Create(doc, regionType.Id, view.Id, new List<CurveLoop> { loop });
+                    if (!string.IsNullOrWhiteSpace(_refValue))
+                    {
+                        try { ElementRef.Set(region, "mcp:" + _refValue.Trim()); } catch { /* ignore */ }
+                    }
                     transaction.Commit();
                 }
                 catch

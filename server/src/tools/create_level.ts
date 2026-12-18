@@ -53,6 +53,7 @@ export function registerCreateLevelTool(server: McpServer) {
               .boolean()
               .default(true)
               .describe("Create ceiling plan."),
+            ref: z.string().optional().describe("Idempotency key; skips levels created with the same ref."),
           })
         )
         .describe("Levels to create."),

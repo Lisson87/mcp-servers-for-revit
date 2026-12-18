@@ -114,6 +114,10 @@ namespace RevitMCPCommandSet.Commands.Annotation
 
             var results = new List<Dictionary<string, object>>();
             int created = 0;
+            int skippedNotes = 0;
+
+            // Client-side idempotency: skip notes already created with the same ref
+            var textNoteRefIndex = ElementRef.Load(new FilteredElementCollector(doc).OfClass(typeof(TextNote)).WhereElementIsNotElementType());
 
             using (Transaction transaction = new Transaction(doc, "Create text notes"))
             {
@@ -122,6 +126,14 @@ namespace RevitMCPCommandSet.Commands.Annotation
                 {
                     foreach (JToken token in _textNotes)
                     {
+                        string itemRef = token.Value<string>("ref");
+                        if (!string.IsNullOrWhiteSpace(itemRef) && textNoteRefIndex.TryGetValue(itemRef.Trim(), out long existingNoteId))
+                        {
+                            skippedNotes++;
+                            results.Add(new Dictionary<string, object> { { "text", token.Value<string>("text") ?? "" }, { "success", true }, { "skipped", true }, { "textNoteId", existingNoteId } });
+                            continue;
+                        }
+
                         string text = token.Value<string>("text");
                         var itemResult = new Dictionary<string, object>
                         {
@@ -169,6 +181,10 @@ namespace RevitMCPCommandSet.Commands.Annotation
                             };
 
                             TextNote note = TextNote.Create(doc, view.Id, point, text, options);
+                            if (!string.IsNullOrWhiteSpace(itemRef))
+                            {
+                                try { ElementRef.Set(note, "mcp:" + itemRef.Trim()); } catch { /* ignore */ }
+                            }
                             double width = token.Value<double?>("width") ?? 0;
                             if (width > 0)
                             {
@@ -205,6 +221,7 @@ namespace RevitMCPCommandSet.Commands.Annotation
             {
                 { "ok", created > 0 },
                 { "created", created },
+                { "skipped", skippedNotes },
                 { "failed", results.Count - created },
                 { "results", results },
                 { "ms", stopwatch.ElapsedMilliseconds },

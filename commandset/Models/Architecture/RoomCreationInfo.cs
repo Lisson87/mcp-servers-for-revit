@@ -113,6 +113,12 @@ public class RoomCreationInfo
     public string Comments { get; set; }
 
     /// <summary>
+    ///     Idempotency key stored in Comments/Mark to skip already created rooms
+    /// </summary>
+    [JsonProperty("ref")]
+    public string Ref { get; set; }
+
+    /// <summary>
     ///     Additional options
     /// </summary>
     [JsonProperty("options")]

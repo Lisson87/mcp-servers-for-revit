@@ -24,6 +24,7 @@ export function registerGetCurrentViewElementsTool(server: McpServer) {
         .number()
         .optional()
         .describe("Max elements, default 100."),
+      fields: z.array(z.string()).optional().describe("Return only these keys, e.g. name,mark,category."),
       detail: detailSchema,
     },
     async (args, extra) => {
@@ -46,7 +47,7 @@ export function registerGetCurrentViewElementsTool(server: McpServer) {
           content: [
             {
               type: "text",
-              text: json(response, args.detail),
+              text: json(response, args.detail, args.fields),
             },
           ],
         };

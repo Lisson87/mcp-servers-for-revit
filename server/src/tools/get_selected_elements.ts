@@ -12,6 +12,7 @@ export function registerGetSelectedElementsTool(server: McpServer) {
         .number()
         .optional()
         .describe("Max elements."),
+      fields: z.array(z.string()).optional().describe("Return only these keys, e.g. name,mark,category."),
     },
     async (args, extra) => {
       const params = {
@@ -27,7 +28,7 @@ export function registerGetSelectedElementsTool(server: McpServer) {
           content: [
             {
               type: "text",
-              text: json(response),
+              text: json(response, "summary", args.fields),
             },
           ],
         };

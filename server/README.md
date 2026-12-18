@@ -34,7 +34,9 @@ Restart Claude Desktop. When you see the hammer icon, the MCP server is connecte
 
 ## Supported Tools
 
-Tool registration is limited by `REVIT_MCP_PROFILE`: `read` (20 tools), `core` (36, default), `draw` (49) or `full` (59). The table below lists the full set. An explicit comma-separated list is also accepted.
+Tool registration is limited by `REVIT_MCP_PROFILE`: `read` (20 tools), `lite` (18), `core` (36, default), `draw` (49) or `full` (59). The table below lists the full set. An explicit comma-separated list is also accepted.
+
+The profile can be switched at runtime with the MCP tool `set_profile` (read, lite, core, draw, full, or a comma-separated tool list; persists for restarts): excluded tools are unregistered, new ones registered, and a tools/list_changed notification is sent. Revit and the MCP server process keep running; clients that cache the tool list may re-list on that notification. The active profile is persisted to %APPDATA%\revit_mcp_plugin\revit-mcp-profile.txt (overridable via env REVIT_MCP_PROFILE / REVIT_MCP_PROFILE_FILE), so a later server restart keeps it.
 
 | Tool | Description |
 | ---- | ----------- |

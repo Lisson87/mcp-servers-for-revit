@@ -77,6 +77,7 @@ namespace RevitMCPCommandSet.Services.Architecture
             try
             {
                 var createdRooms = new List<RoomResultInfo>();
+                int skippedRooms = 0;
 
                 // Get all existing room numbers to avoid duplicates
                 HashSet<string> existingRoomNumbers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -85,6 +86,11 @@ namespace RevitMCPCommandSet.Services.Architecture
                     .WhereElementIsNotElementType()
                     .Cast<Room>()
                     .ToList();
+
+                // Client-side idempotency: skip rooms already created with the same ref
+                var roomRefIndex = string.IsNullOrWhiteSpace(RoomData.FirstOrDefault()?.Ref)
+                    ? null
+                    : ElementRef.Load(new FilteredElementCollector(_doc).OfCategory(BuiltInCategory.OST_Rooms).WhereElementIsNotElementType());
 
                 foreach (var existingRoom in existingRooms)
                 {
@@ -96,6 +102,12 @@ namespace RevitMCPCommandSet.Services.Architecture
 
                 foreach (var roomInfo in RoomData)
                 {
+                    if (!string.IsNullOrWhiteSpace(roomInfo.Ref) && roomRefIndex != null && roomRefIndex.TryGetValue(roomInfo.Ref.Trim(), out long existingRoomId))
+                    {
+                        skippedRooms++;
+                        continue;
+                    }
+
                     using (Transaction tx = new Transaction(_doc, "Create Room"))
                     {
                         // Set up failure handling to completely suppress duplicate room number warnings
@@ -245,6 +257,11 @@ namespace RevitMCPCommandSet.Services.Architecture
                             }
                         }
 
+                        if (!string.IsNullOrWhiteSpace(roomInfo.Ref))
+                        {
+                            try { ElementRef.Set(room, "mcp:" + roomInfo.Ref.Trim()); } catch { /* ignore */ }
+                        }
+
                         tx.Commit();
 
                         // Add to result list
@@ -265,7 +282,7 @@ namespace RevitMCPCommandSet.Services.Architecture
                 Result = new AIResult<List<RoomResultInfo>>
                 {
                     Success = true,
-                    Message = $"Successfully created {createdRooms.Count} room(s)",
+                    Message = $"Successfully created {createdRooms.Count} room(s)" + (skippedRooms > 0 ? $", {skippedRooms} skipped (already had ref)" : ""),
                     Response = createdRooms
                 };
             }

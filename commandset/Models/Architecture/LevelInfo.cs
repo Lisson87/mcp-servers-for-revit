@@ -92,4 +92,10 @@ public class LevelInfo
     /// </summary>
     [JsonProperty("createCeilingPlan")]
     public bool CreateCeilingPlan { get; set; } = true;
+
+    /// <summary>
+    ///     Idempotency key stored in Comments/Mark to skip already created levels
+    /// </summary>
+    [JsonProperty("ref")]
+    public string Ref { get; set; }
 }

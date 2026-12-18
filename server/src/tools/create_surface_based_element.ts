@@ -26,6 +26,7 @@ export function registerCreateSurfaceBasedElementTool(server: McpServer) {
               .string()
               .optional()
               .describe("Type name; used if typeId is omitted."),
+            ref: z.string().optional().describe("Idempotency key; skips elements created with the same ref."),
             boundary: z
               .object({
                 outerLoop: z

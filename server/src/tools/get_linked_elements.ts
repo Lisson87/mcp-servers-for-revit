@@ -12,6 +12,7 @@ export function registerGetLinkedElementsTool(server: McpServer) {
       categories: z.array(z.string()).optional().describe("Category names or OST_ names; empty = all."),
       parameterNames: z.array(z.string()).optional().describe("Parameters to extract per element."),
       maxElements: z.number().default(5000).describe("Max elements per linked model."),
+      fields: z.array(z.string()).optional().describe("Return only these keys, e.g. name,mark,category."),
       detail: detailSchema,
     },
     async (args) => {
@@ -19,7 +20,7 @@ export function registerGetLinkedElementsTool(server: McpServer) {
         const response = await withRevitConnection((revitClient) =>
           revitClient.sendCommand("get_linked_elements", args)
         );
-        return toolResult(response, args.detail);
+        return toolResult(response, args.detail, args.fields);
       } catch (error) {
         return {
           content: [

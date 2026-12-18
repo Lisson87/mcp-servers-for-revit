@@ -15,10 +15,11 @@ MCP-сервер для Autodesk Revit: ИИ-клиент (Claude, Cline, MultiT
 - **Пакетное черчение.** `create_walls_batch`, `place_openings_batch` и `draw_level` принимают массивы, ссылаются на стены по индексу и работают за один вызов вместо цепочки «создать → узнать id → вставить».
 - **`draw_level`.** Этаж целиком: уровни → стены → проёмы → перекрытия → помещения. Одна группа транзакций — один шаг Undo, ошибки по фазам и индексам.
 - **`dryRun`.** Проверка уровней, типов, геометрии проёмов, площади перекрытий и контура помещений без изменений в модели.
-- **Идемпотентность.** Необязательный `ref` пишется в Comments/Mark; повторный запуск пропускает уже созданные элементы (`skipped`).
+- **Идемпотентность.** Необязательный `ref` пишется в Comments/Mark; повторный запуск пропускает уже созданные элементы (`skipped`). Добавлено для create_room, create_level, create_text_note, create_filled_region, create_surface_based_element (раньше — только create_walls_batch/place_openings_batch/draw_level). Поля ответа: skipped, skippedRooms, skippedNotes, skippedSurface и т.п.
 - **Файлы вместо чата.** `export_room_data`, `get_material_quantities` и `analyze_model_statistics` пишут JSON в `%TEMP%\revit-mcp` и возвращают путь и сводку; полный массив — по `inline: true`.
 - **Кэш модели.** `model_survey` хранится в `revit-data.db` по документу: `cached: true` при неизменном файле, `refresh`, `filter`, `limit` и `since` для дельты.
 - **Параметры и выдача.** `get_element_parameters` и `set_element_parameters` (с `dryRun`), `get_warnings`, листы и видовые экраны, `batch_export` в PDF/DWG/DXF.
+- **Проекция полей.** `get_current_view_elements`, `get_selected_elements`, `get_linked_elements`, `ai_element_filter` принимают `fields: string[]` (например "name,mark,category") — в выдаче остаются только названные ключи элементов, лишние поля (категория, параметры) не тратят токены.
 - **Аудит и документация.** `get_project_info`, `check_model_health`, `find_untagged_elements`, `find_undimensioned_elements`, спецификации (`create_schedule`, `export_schedule`), виды и кроп (`create_view`, `set_view_crop`), семейства (`load_family`).
 - **Координация и интерьеры.** Связи (`get_linked_elements`, `manage_links`), слоистые конструкции (`get_compound_structure`, `set_compound_structure`), worksets, сохранённые выборки, навигация, текст и заливки, графические переопределения, разрезы и elevations по помещениям (`create_views_from_rooms`).
 - **Скорость.** Кэш компиляции Roslyn, одно постоянное TCP-соединение, одна транзакция и один `Regenerate()` на партию, общий таймаут команд.
@@ -116,11 +117,14 @@ claude mcp add mcp-server-for-revit -- node "C:\Projects\mcp-servers-for-revit\s
 | Профиль | Инструментов | Назначение |
 | ------- | ------------ | ---------- |
 | `read` | 20 | чтение и аудит модели |
+| `lite` | 18 | минимальный набор для черчения: стены, проёмы, этаж, комнаты, аннотации |
 | `core` (по умолчанию) | 36 | повседневное черчение |
 | `draw` | 49 | `core` + сетки, размеры, каркас, марки |
 | `full` | 59 | все инструменты |
 
-Профиль задаётся переменной `REVIT_MCP_PROFILE` в блоке `env`/`environment` MCP-клиента или в окружении Windows. Можно перечислить инструменты явно: `core,analyze_model_statistics`. Инструменты вне профиля не регистрируются и не видны модели. Смена профиля требует перезапуска MCP-сервера (клиента), Revit перезапускать не нужно.
+Профиль задаётся переменной REVIT_MCP_PROFILE в блоке env/environment MCP-клиента, в окружении Windows или в файле %APPDATA%\revit_mcp_plugin\revit-mcp-profile.txt (его пишет set_profile). Можно перечислить инструменты явно: core,analyze_model_statistics. Инструменты вне профиля не регистрируются и не видны модели.
+
+Переключение без перезапуска: MCP-инструмент set_profile (read, lite, core, draw, full или список через запятую; сохраняется для перезапусков) снимает регистрацию исключённых инструментов и добавляет новые, затем шлёт tools/list_changed. Revit и MCP-сервер не перезапускаются; клиенты, кэширующие список, перечитывают его по уведомлению (иначе — повторный tools/list). set_profile регистрируется во всех профилях.
 
 ## Инструменты
 

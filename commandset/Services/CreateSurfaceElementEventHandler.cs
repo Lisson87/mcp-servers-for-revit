@@ -35,6 +35,21 @@ namespace RevitMCPCommandSet.Services
             CreatedInfo = data;
             _resetEvent.Reset();
         }
+        private static IEnumerable<Element> ElementIndexFor(Document doc, BuiltInCategory builtInCategory)
+        {
+            switch (builtInCategory)
+            {
+                case BuiltInCategory.OST_Floors:
+                    return new FilteredElementCollector(doc).OfClass(typeof(Floor)).WhereElementIsNotElementType();
+                case BuiltInCategory.OST_Roofs:
+                    return new FilteredElementCollector(doc).OfClass(typeof(RoofBase)).WhereElementIsNotElementType();
+                case BuiltInCategory.OST_Ceilings:
+                    return new FilteredElementCollector(doc).OfClass(typeof(Ceiling)).WhereElementIsNotElementType();
+                default:
+                    return new FilteredElementCollector(doc).WhereElementIsNotElementType();
+            }
+        }
+
         public void Execute(UIApplication uiapp)
         {
             uiApp = uiapp;
@@ -42,6 +57,7 @@ namespace RevitMCPCommandSet.Services
             try
             {
                 var elementIds = new List<int>();
+                int skippedSurface = 0;
                 _warnings.Clear();
 
                 using (Transaction batchTransaction = new Transaction(doc, "create_surface_elements"))
@@ -105,6 +121,21 @@ namespace RevitMCPCommandSet.Services
                     }
                     if (builtInCategory == BuiltInCategory.INVALID)
                         continue;
+
+                    if (!string.IsNullOrWhiteSpace(data.Ref))
+                    {
+                        try
+                        {
+                            var itemRefIndex = ElementRef.Load(ElementIndexFor(doc, builtInCategory));
+                            if (itemRefIndex.TryGetValue(data.Ref.Trim(), out long existingItemId))
+                            {
+                                elementIds.Add((int)existingItemId);
+                                skippedSurface++;
+                                continue;
+                            }
+                        }
+                        catch { /* ignore */ }
+                    }
 
                     if (!string.IsNullOrWhiteSpace(data.TypeName))
                     {
@@ -257,6 +288,7 @@ namespace RevitMCPCommandSet.Services
                                 {
                                     floor.get_Parameter(BuiltInParameter.FLOOR_HEIGHTABOVELEVEL_PARAM).Set(baseOffset);
                                     elementIds.Add(floor.Id.GetIntValue());
+                                    if (!string.IsNullOrWhiteSpace(data.Ref)) { try { ElementRef.Set(floor, "mcp:" + data.Ref.Trim()); } catch { /* ignore */ } }
                                 }
                                 break;
                             case BuiltInCategory.OST_Roofs:
@@ -283,6 +315,7 @@ namespace RevitMCPCommandSet.Services
                                         offsetParam.Set(baseOffset);
                                     }
                                     elementIds.Add(roof.Id.GetIntValue());
+                                    if (!string.IsNullOrWhiteSpace(data.Ref)) { try { ElementRef.Set(roof, "mcp:" + data.Ref.Trim()); } catch { /* ignore */ } }
                                 }
                                 break;
                             case BuiltInCategory.OST_Ceilings:
@@ -304,6 +337,7 @@ namespace RevitMCPCommandSet.Services
                                         ceilingOffsetParam.Set(baseOffset);
                                     }
                                     elementIds.Add(ceiling.Id.GetIntValue());
+                                    if (!string.IsNullOrWhiteSpace(data.Ref)) { try { ElementRef.Set(ceiling, "mcp:" + data.Ref.Trim()); } catch { /* ignore */ } }
                                 }
                                 break;
                             default:
@@ -331,7 +365,7 @@ namespace RevitMCPCommandSet.Services
                 _warnings.AddRange(warningCollector.Warnings);
                 }
 
-                string message = $"Successfully created {elementIds.Count} element(s).";
+                string message = $"Successfully created {elementIds.Count} element(s)." + (skippedSurface > 0 ? $" {skippedSurface} skipped (already had ref)." : "");
                 if (_warnings.Count > 0)
                 {
                     message += "\n\n⚠ Warnings:\n  • " + string.Join("\n  • ", _warnings);

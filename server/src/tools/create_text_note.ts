@@ -10,6 +10,7 @@ const textNoteSchema = z.object({
   textNoteTypeId: z.number().optional(),
   horizontalAlignment: z.enum(["Left", "Center", "Right"]).optional(),
   width: z.number().optional().describe("Text width in mm; 0 = auto."),
+  ref: z.string().optional().describe("Idempotency key; skips notes created with the same ref."),
 });
 
 export function registerCreateTextNoteTool(server: McpServer) {

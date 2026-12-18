@@ -48,6 +48,7 @@ namespace RevitMCPCommandSet.Services.Architecture
             {
                 var createdLevels = new List<LevelResultInfo>();
                 var warnings = new List<string>();
+                int skippedLevels = 0;
 
                 // Get all existing level names to check for duplicates
                 var existingLevels = new FilteredElementCollector(_doc)
@@ -59,8 +60,17 @@ namespace RevitMCPCommandSet.Services.Architecture
                     existingLevels.Select(l => l.Name),
                     StringComparer.OrdinalIgnoreCase);
 
+                // Client-side idempotency: skip levels already created with the same ref
+                var levelRefIndex = ElementRef.Load(new FilteredElementCollector(_doc).OfClass(typeof(Level)).WhereElementIsNotElementType());
+
                 foreach (var levelInfo in LevelData)
                 {
+                    if (!string.IsNullOrWhiteSpace(levelInfo.Ref) && levelRefIndex.TryGetValue(levelInfo.Ref.Trim(), out long existingLevelId))
+                    {
+                        skippedLevels++;
+                        continue;
+                    }
+
                     using (Transaction tx = new Transaction(_doc, "Create Level"))
                     {
                         tx.Start();
@@ -104,6 +114,11 @@ namespace RevitMCPCommandSet.Services.Architecture
                                 if (!string.IsNullOrEmpty(levelInfo.Name))
                                 {
                                     newLevel.Name = levelInfo.Name;
+                                }
+
+                                if (!string.IsNullOrWhiteSpace(levelInfo.Ref))
+                                {
+                                    try { ElementRef.Set(newLevel, "mcp:" + levelInfo.Ref.Trim()); } catch { /* ignore */ }
                                 }
 
                                 // Set building story parameter if specified
@@ -203,7 +218,7 @@ namespace RevitMCPCommandSet.Services.Architecture
                 }
                 else
                 {
-                    message = $"Successfully created {newCount} level(s)";
+                    message = $"Successfully created {newCount} level(s)" + (skippedLevels > 0 ? $", {skippedLevels} skipped (already had ref)" : "");
                 }
 
                 if (warnings.Count > 0)

@@ -13,6 +13,7 @@ export function registerCreateFilledRegionTool(server: McpServer) {
       boundaryPoints: z.array(pointSchema).min(3),
       viewId: z.number().optional().describe("Default: active view."),
       filledRegionTypeName: z.string().optional(),
+      ref: z.string().optional().describe("Idempotency key; skips regions created with the same ref."),
       detail: detailSchema,
     },
     async (args) => {
