@@ -1,11 +1,11 @@
 {
-    "name": "mcp-server-for-revit",
+    "name": "revit-draft-mcp",
     "version": "1.0.0",
     "description": "MCP server for interacting with Autodesk Revit through AI assistants like Claude",
     "main": "index.js",
     "type": "module",
     "bin": {
-        "mcp-server-for-revit": "./build/index.js"
+        "revit-draft-mcp": "./build/index.js"
     },
     "engines": {
         "node": ">=20.0.0"

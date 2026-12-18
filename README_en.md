@@ -1,12 +1,12 @@
-[![Cover](./assets/cover.png?v=2)](https://github.com/Lisson87/mcp-servers-for-revit)
+[![Cover](./assets/cover.png?v=2)](https://github.com/Lisson87/revit-draft-mcp)
 
 **English** | [Русский](README.md)
 
-# mcp-servers-for-revit
+# revit-draft-mcp
 
 MCP server for Autodesk Revit: an AI client (Claude, Cline, MultiTool and others) reads the model, draws walls and openings, creates rooms and floors, and extracts data. Three parts: a TypeScript server, a Revit add-in in C#, and a command set built on the Revit API.
 
-> A fork of [mcp-servers-for-revit](https://github.com/mcp-servers-for-revit/mcp-servers-for-revit) with batch drafting, tool profiles and token optimisations.
+> revit-draft-mcp: batch drafting, tool profiles and token optimisations for the Revit MCP server. Based on [mcp-servers-for-revit](https://github.com/mcp-servers-for-revit/mcp-servers-for-revit) (history kept).
 
 ## What changed in this fork
 
@@ -68,9 +68,9 @@ Point the client at the local build (Claude Desktop, MultiTool, Cline):
 ```json
 {
   "mcpServers": {
-    "mcp-server-for-revit": {
+    "revit-draft-mcp": {
       "command": "node",
-      "args": ["C:\\Projects\\mcp-servers-for-revit\\server\\build\\index.js"],
+      "args": ["C:\\revit-draft-mcp\\server\\build\\index.js"],
       "env": { "REVIT_MCP_PROFILE": "core" }
     }
   }
@@ -80,10 +80,10 @@ Point the client at the local build (Claude Desktop, MultiTool, Cline):
 For Claude Code:
 
 ```bash
-claude mcp add mcp-server-for-revit -- node "C:\Projects\mcp-servers-for-revit\server\build\index.js"
+claude mcp add revit-draft-mcp -- node "C:\Projects\mcp-servers-for-revit\server\build\index.js"
 ```
 
-The `npx mcp-server-for-revit` package is the upstream project without this fork's changes; use the local build to get them.
+The `npx mcp-server-for-revit` package (old name, npm) is the upstream project without these changes; the local build from this repo is `revit-draft-mcp`.
 
 ### 3. Revit
 

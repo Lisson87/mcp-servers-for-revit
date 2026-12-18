@@ -1,12 +1,12 @@
-[![Обложка](./assets/cover.png?v=2)](https://github.com/Lisson87/mcp-servers-for-revit)
+[![Обложка](./assets/cover.png?v=2)](https://github.com/Lisson87/revit-draft-mcp)
 
 [English](README_en.md) | **Русский**
 
-# mcp-servers-for-revit
+# revit-draft-mcp
 
 MCP-сервер для Autodesk Revit: ИИ-клиент (Claude, Cline, MultiTool и другие) читает модель, чертит стены и проёмы, создаёт помещения и перекрытия, собирает данные. Состоит из трёх частей: сервер на TypeScript, надстройка Revit на C# и набор команд через Revit API.
 
-> Это форк [mcp-servers-for-revit](https://github.com/mcp-servers-for-revit/mcp-servers-for-revit) с пакетным черчением, профилями инструментов и оптимизацией расхода токенов.
+> revit-draft-mcp: пакетное черчение, профили инструментов и оптимизация расхода токенов для Revit MCP-сервера. Основан на [mcp-servers-for-revit](https://github.com/mcp-servers-for-revit/mcp-servers-for-revit) (история сохранена).
 
 ## Что изменено в этом форке
 
@@ -69,9 +69,9 @@ npm run build
 ```json
 {
   "mcpServers": {
-    "mcp-server-for-revit": {
+    "revit-draft-mcp": {
       "command": "node",
-      "args": ["C:\\Projects\\mcp-servers-for-revit\\server\\build\\index.js"],
+      "args": ["C:\\revit-draft-mcp\\server\\build\\index.js"],
       "env": { "REVIT_MCP_PROFILE": "core" }
     }
   }
@@ -81,10 +81,10 @@ npm run build
 Для Claude Code:
 
 ```bash
-claude mcp add mcp-server-for-revit -- node "C:\Projects\mcp-servers-for-revit\server\build\index.js"
+claude mcp add revit-draft-mcp -- node "C:\Projects\mcp-servers-for-revit\server\build\index.js"
 ```
 
-Пакет `npx mcp-server-for-revit` — это оригинальный проект без изменений этого форка; для новых возможностей указывайте путь к локальной сборке.
+Пакет под старым именем `npx mcp-server-for-revit` (npm) — оригинальный проект без изменений форка; сборка из этого репозитория собирается локально (см. ниже).
 
 ### 3. Revit
 

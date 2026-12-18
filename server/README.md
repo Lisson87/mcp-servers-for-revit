@@ -1,4 +1,4 @@
-# mcp-server-for-revit
+# revit-draft-mcp
 
 MCP server for interacting with Autodesk Revit through AI assistants like Claude.
 
@@ -12,7 +12,7 @@ This package is the MCP server component of [mcp-servers-for-revit](https://gith
 **Claude Code**
 
 ```bash
-claude mcp add mcp-server-for-revit -- npx -y mcp-server-for-revit
+claude mcp add revit-draft-mcp -- npx -y revit-draft-mcp
 ```
 
 **Claude Desktop**
@@ -22,9 +22,9 @@ Claude Desktop → Settings → Developer → Edit Config → `claude_desktop_co
 ```json
 {
     "mcpServers": {
-        "mcp-server-for-revit": {
+        "revit-draft-mcp": {
             "command": "npx",
-            "args": ["-y", "mcp-server-for-revit"]
+            "args": ["-y", "revit-draft-mcp"]
         }
     }
 }
