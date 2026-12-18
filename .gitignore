@@ -5,7 +5,8 @@ server/build/
 server/node_modules/
 server/revit-data.db
 
-server/src/tools/_part_*.txt# =============================================================================
+server/src/tools/_part_*.txt
+# =============================================================================
 # Visual Studio / .NET (plugin/ and commandset/)
 # =============================================================================
 
